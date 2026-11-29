@@ -6,7 +6,7 @@
   NODE_VERSION = "24"
 
 [context.production.environment]
-  DEPLOY_ENV = "production"
+  DEPLOY_ENV = "preview"
 
 [context.deploy-preview.environment]
   DEPLOY_ENV = "preview"
