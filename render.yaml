@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: amana-care-api
+    runtime: node
+    # Recommended for live client site so enquiries never wait 30-60s for cold spin-up.
+    # Free tier spins down after 15 minutes of inactivity.
+    plan: starter
+    buildCommand: npm ci && npm run build:shared && npm run build --workspace=server
+    startCommand: npm run start --workspace=server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEPLOY_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: RATE_LIMIT_MAX
+        value: "5"
+      - key: RATE_LIMIT_WINDOW_MS
+        value: "900000"
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: ORG_NOTIFY_EMAIL
+        sync: false
+      - key: ACK_REPLY_TO
+        sync: false
+      - key: SITE_URL
+        sync: false

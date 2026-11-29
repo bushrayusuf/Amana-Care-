@@ -1,0 +1,16 @@
+:root {
+  --color-cream: #fbf8f1;
+  --color-plum: #3d0f2f;
+  --color-plum-dark: #27061f;
+  --color-plum-muted: #5f3a53;
+  --color-plum-border: rgba(61, 15, 47, 0.14);
+  --color-plum-border-strong: rgba(61, 15, 47, 0.28);
+  --color-pink: #fbd0de;
+  --color-yellow: #f3fa6e;
+  --color-peach: #fbe6da;
+  --color-lime: #e6f2a3;
+  --color-orange: #f26a3d;
+  --color-rose-stroke: #b5416e;
+  --color-error: #b42318;
+  --color-on-plum-muted: #eedee8;
+}

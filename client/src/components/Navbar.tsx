@@ -1,0 +1,323 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, Menu, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router';
+import { BrandLogo } from './BrandLogo.js';
+
+interface NavbarProps {
+  hasDarkHero?: boolean;
+}
+
+export function Navbar({ hasDarkHero = true }: NavbarProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const location = useLocation();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Close mobile menu on route/hash navigation
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname, location.hash]);
+
+  // Close mobile menu if viewport widens to desktop layout
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1100) {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Body scroll lock, Escape handling, and focus management
+  useEffect(() => {
+    if (isOpen) {
+      wasOpenRef.current = true;
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+
+      const focusTimer = window.setTimeout(() => {
+        closeButtonRef.current?.focus();
+      }, 50);
+
+      const handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          setIsOpen(false);
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+
+      return () => {
+        window.clearTimeout(focusTimer);
+        window.removeEventListener('keydown', handleKeyDown);
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      menuButtonRef.current?.focus();
+    }
+    return undefined;
+  }, [isOpen]);
+
+  const useSolidHeader = !hasDarkHero || isScrolled || isOpen;
+
+  const isHomeActive = location.pathname === '/' && location.hash !== '#services';
+  const isAboutActive = location.pathname === '/about';
+  const isServicesActive = location.pathname === '/' && location.hash === '#services';
+  const isContactActive = location.pathname === '/contact';
+
+  const navLinkClass = (active: boolean) =>
+    `inline-flex min-h-[44px] items-center rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+      active
+        ? 'bg-cream/15 text-yellow'
+        : 'text-cream/90 hover:bg-cream/10 hover:text-cream'
+    }`;
+
+  // Side drawer link style
+  const drawerLinkClass = (active: boolean) =>
+    `flex min-h-[52px] items-center gap-3 rounded-2xl px-4 py-3 text-base font-semibold transition-colors ${
+      active
+        ? 'bg-yellow/15 text-yellow'
+        : 'text-cream hover:bg-white/10'
+    }`;
+
+  return (
+    <>
+      <header
+        data-surface="dark"
+        className={`on-dark fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
+          useSolidHeader
+            ? 'border-b border-cream/10 bg-plum shadow-md'
+            : 'bg-transparent'
+        }`}
+      >
+        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          {/* Desktop 3-column centered-logo layout (1100px+) */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden w-full items-center justify-between min-[1100px]:grid min-[1100px]:grid-cols-[1fr_auto_1fr]"
+          >
+            <div className="flex items-center gap-2 justify-self-start">
+              <Link
+                to="/"
+                aria-current={isHomeActive ? 'page' : undefined}
+                className={navLinkClass(isHomeActive)}
+              >
+                Home
+              </Link>
+              <Link
+                to="/about"
+                aria-current={isAboutActive ? 'page' : undefined}
+                className={navLinkClass(isAboutActive)}
+              >
+                About
+              </Link>
+            </div>
+
+            <Link
+              to="/"
+              className="justify-self-center rounded-full px-2 py-1"
+              aria-label="Amana Care — Home"
+            >
+              <BrandLogo tone="dark" />
+            </Link>
+
+            <div className="flex items-center gap-2 justify-self-end">
+              <Link
+                to="/#services"
+                aria-current={isServicesActive ? 'true' : undefined}
+                className={navLinkClass(isServicesActive)}
+              >
+                Services
+              </Link>
+              <Link
+                to="/contact"
+                aria-current={isContactActive ? 'page' : undefined}
+                className={navLinkClass(isContactActive)}
+              >
+                Contact
+              </Link>
+              <Link
+                to="/contact"
+                className="ml-2 inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-yellow px-4 py-2 text-sm font-semibold text-plum shadow-xs transition-transform hover:-translate-y-0.5 hover:bg-yellow/90"
+              >
+                <span>Talk to Our Team</span>
+                <span
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-plum text-yellow"
+                  aria-hidden="true"
+                >
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            </div>
+          </nav>
+
+          {/* Mobile & Tablet bar (< 1100px) */}
+          <div className="flex w-full items-center justify-between min-[1100px]:hidden">
+            <Link to="/" className="rounded-full py-1" aria-label="Amana Care — Home">
+              <BrandLogo tone="dark" />
+            </Link>
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setIsOpen((prev) => !prev)}
+              aria-expanded={isOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label="Open navigation menu"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-cream/30 bg-cream/10 text-cream transition-colors hover:bg-cream/20"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Side Drawer — rendered via portal so it's outside <header> and always on top */}
+      {createPortal(
+        <AnimatePresence>
+          {isOpen && (
+            <>
+              {/* Dark backdrop — click to close */}
+              <motion.div
+                key="backdrop"
+                aria-hidden="true"
+                className="fixed inset-0 z-50 bg-plum/60"
+                style={{ backdropFilter: 'blur(2px)' }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => setIsOpen(false)}
+              />
+
+              {/* Side panel — slides in from the right */}
+              <motion.div
+                key="drawer"
+                id="mobile-nav-drawer"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Navigation menu"
+                className="fixed right-0 top-0 z-50 flex h-full w-[280px] max-w-[85vw] flex-col"
+                style={{ backgroundColor: '#27061f' }}
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
+              >
+                {/* Drawer header */}
+                <div
+                  className="flex h-[72px] shrink-0 items-center justify-between px-5"
+                  style={{ borderBottom: '1px solid rgba(251,248,241,0.12)' }}
+                >
+                  <Link
+                    to="/"
+                    onClick={() => setIsOpen(false)}
+                    className="rounded-full py-1"
+                    aria-label="Amana Care — Home"
+                  >
+                    <BrandLogo tone="dark" />
+                  </Link>
+                  <button
+                    ref={closeButtonRef}
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    aria-label="Close navigation menu"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full text-cream/70 transition-colors hover:bg-white/10 hover:text-cream"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+
+                {/* Nav links */}
+                <nav
+                  aria-label="Mobile navigation"
+                  className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-5"
+                >
+                  <Link
+                    to="/"
+                    onClick={() => setIsOpen(false)}
+                    aria-current={isHomeActive ? 'page' : undefined}
+                    className={drawerLinkClass(isHomeActive)}
+                  >
+                    Home
+                  </Link>
+                  <Link
+                    to="/about"
+                    onClick={() => setIsOpen(false)}
+                    aria-current={isAboutActive ? 'page' : undefined}
+                    className={drawerLinkClass(isAboutActive)}
+                  >
+                    About
+                  </Link>
+                  <Link
+                    to="/#services"
+                    onClick={() => setIsOpen(false)}
+                    className={drawerLinkClass(false)}
+                  >
+                    Services
+                  </Link>
+                  <Link
+                    to="/#plans"
+                    onClick={() => setIsOpen(false)}
+                    className={drawerLinkClass(false)}
+                  >
+                    Plans
+                  </Link>
+                  <Link
+                    to="/#faq"
+                    onClick={() => setIsOpen(false)}
+                    className={drawerLinkClass(false)}
+                  >
+                    FAQ
+                  </Link>
+                  <Link
+                    to="/contact"
+                    onClick={() => setIsOpen(false)}
+                    aria-current={isContactActive ? 'page' : undefined}
+                    className={drawerLinkClass(isContactActive)}
+                  >
+                    Contact
+                  </Link>
+
+                  {/* CTA button at bottom */}
+                  <div className="mt-auto pt-6" style={{ borderTop: '1px solid rgba(251,248,241,0.12)', marginTop: 'auto' }}>
+                    <Link
+                      to="/contact"
+                      onClick={() => setIsOpen(false)}
+                      className="flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-yellow px-5 py-3 text-base font-semibold text-plum"
+                    >
+                      <span>Talk to Our Team</span>
+                      <span
+                        className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-plum text-yellow"
+                        aria-hidden="true"
+                      >
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </Link>
+                  </div>
+                </nav>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
+    </>
+  );
+}

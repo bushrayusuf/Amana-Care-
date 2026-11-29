@@ -1,0 +1,38 @@
+{
+  "name": "amana-care-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "workspaces": [
+    "shared",
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "build:shared": "npm run build --workspace=shared",
+    "dev": "npm run build:shared && concurrently -n shared,server,client -c cyan,magenta,green \"npm run dev --workspace=shared\" \"npm run dev --workspace=server\" \"npm run dev --workspace=client\"",
+    "build": "npm run build:shared && npm run build --workspace=server && npm run build --workspace=client",
+    "start": "npm run start --workspace=server",
+    "typecheck": "npm run build:shared && npm run typecheck --workspace=shared && npm run typecheck --workspace=server && npm run typecheck --workspace=client",
+    "lint": "eslint .",
+    "test": "npm run build:shared && npm run test --workspace=shared && npm run test --workspace=server && npm run test --workspace=client",
+    "launch:check:client": "tsx scripts/launch-check.ts --scope=client",
+    "launch:check:server": "tsx scripts/launch-check.ts --scope=server",
+    "launch:check": "tsx scripts/launch-check.ts --scope=all"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.23.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.23.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^17.0.0",
+    "playwright": "^1.59.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.28.0"
+  }
+}
