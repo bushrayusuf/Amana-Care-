@@ -29,3 +29,11 @@ test-results/
 Thumbs.db
 .vscode/
 .idea/
+
+# readme files
+CLIENT_CHECKLIST.md
+CLIENT_REQUIREMENTS.md
+DEPLOYMENT.md
+IMAGE_CREDITS.md
+PROGRESS.md
+QA_REPORT.md
