@@ -1,3 +1,17 @@
+// {
+//   "extends": "../tsconfig.base.json",
+//   "compilerOptions": {
+//     "rootDir": "src",
+//     "outDir": "dist",
+//     "declaration": true,
+//     "declarationMap": true,
+//     "sourceMap": true
+//   },
+//   "include": ["src/**/*.ts"]
+// }
+
+
+
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
@@ -7,5 +21,9 @@
     "declarationMap": true,
     "sourceMap": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.spec.ts"
+  ]
 }
