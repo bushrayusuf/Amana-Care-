@@ -20,6 +20,7 @@ import {
 import { useSearchParams } from 'react-router';
 import { BrandImagePlaceholder } from '../components/BrandImagePlaceholder.js';
 import { SeoHead } from '../components/SeoHead.js';
+import { SocialLinksList } from '../components/SocialLinks.js';
 import { TornEdge } from '../components/TornEdge.js';
 import { NON_MEDICAL_EMERGENCY_DISCLAIMER } from '../config/claims.js';
 import { buildPlanEnquiryMessage, getPlanBySlug } from '../config/plans.js';
@@ -299,7 +300,7 @@ export function ContactPage() {
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <span className="section-pill-dark">CONTACT</span>
               <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,4.5vw,3.25rem)] font-semibold leading-tight text-cream">
                 Talk to our team.
@@ -320,10 +321,10 @@ export function ContactPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-6">
               <BrandImagePlaceholder
                 slot="contact-hero"
-                alt="Placeholder representing personal support from our Aligarh team"
+                alt="Two uniformed coordinators at a bright office desk, one speaking on a telephone while taking notes and the other using a headset and tablet."
                 withHeroScrim
               />
             </div>
@@ -445,6 +446,15 @@ export function ContactPage() {
                     <p className="mt-1 text-base font-semibold text-plum">
                       {siteConfig.serviceArea}
                     </p>
+                  </div>
+                </div>
+
+                <div className="card-rounded border border-plum/10 bg-white p-5 shadow-2xs">
+                  <p className="text-xs font-bold uppercase tracking-wider text-plum-muted">
+                    Social media
+                  </p>
+                  <div className="mt-3">
+                    <SocialLinksList tone="light" />
                   </div>
                 </div>
               </div>

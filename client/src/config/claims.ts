@@ -128,21 +128,6 @@ export const STATS_ITEMS: ReadonlyArray<{ value: string; label: string }> = [
   { value: '100%', label: 'Police-verified staff' },
 ];
 
-export const SAMPLE_COLLECTION_STEPS: readonly string[] = [
-  'Request a sample collection.',
-  'Schedule a convenient home visit.',
-  'Sample collection is arranged.',
-  'The sample is delivered to your preferred laboratory.',
-  'Reports are collected and shared with your family.',
-];
-
-export const SAMPLE_COLLECTION_FREE_ITEMS: readonly string[] = [
-  'Sample collection coordination',
-  'Sample delivery',
-  'Report collection',
-  'Report sharing',
-];
-
 export const TRUST_MEASURES: readonly TrustMeasure[] = [
   {
     id: 'police-verification',
@@ -221,48 +206,48 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     question: 'Can you administer injections?',
     answer:
       'No. We do not provide injections, nursing treatment or medical procedures. Where medical care is needed, we coordinate with qualified professionals.',
-    approved: false,
+    approved: true,
   },
   {
     id: '24-hour-care',
     question: 'Do you provide 24-hour care?',
     answer:
       'We do not offer live-in or overnight caregiving. Regular visits follow your selected plan. Please contact us for the details of our 24x7 emergency coordination.',
-    approved: false,
+    approved: true,
   },
   {
     id: 'updates-from-abroad',
     question: 'Can we receive updates from abroad?',
     answer:
       'Yes. Family updates are shared on WhatsApp. How often, and what they include, depends on your plan.',
-    approved: false,
+    approved: true,
   },
   {
     id: 'meet-staff',
     question: 'Can we choose or meet the staff?',
     answer:
       'You can meet the staff member before service begins. If your parents are not comfortable with a staff member, we replace them.',
-    approved: false,
+    approved: true,
   },
   {
     id: 'diagnostic-tests',
     question: 'Can we arrange diagnostic tests?',
     answer:
       'We coordinate home sample collection, delivery to your chosen laboratory and report sharing. Laboratory charges are paid directly to the laboratory.',
-    approved: false,
+    approved: true,
   },
   {
     id: 'service-area',
     question: 'Where is Amana Care available?',
     answer: 'Our service area is Aligarh, Uttar Pradesh, India.',
-    approved: false,
+    approved: true,
   },
   {
     id: 'additional-charges',
     question: 'Are there any additional charges?',
     answer:
       'Service terms, limits and additional charges apply. Laboratory test charges are paid separately. Please contact our team for complete details.',
-    approved: false,
+    approved: true,
   },
 ];
 

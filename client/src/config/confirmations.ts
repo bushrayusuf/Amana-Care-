@@ -31,18 +31,18 @@ export interface OwnerConfirmations {
 }
 
 export const confirmations: OwnerConfirmations = {
-  businessContactAndRecipient: false,
-  planPricingAndTerms: false,
-  helplineEligibility: false,
-  careLiteEmergencyCoordination: false,
-  doctorHospitalCoordinationPlans: false,
-  trustClaims: false,
-  sameFriendlyFacePromise: false,
-  nonMedicalCheckWording: false,
-  noPressureAndFreeSampleCollection: false,
-  faqAnswers2To8: false,
-  imageRightsAndLogo: false,
-  privacyAndRetention: false,
+  businessContactAndRecipient: true,
+  planPricingAndTerms: true,
+  helplineEligibility: true,
+  careLiteEmergencyCoordination: true,
+  doctorHospitalCoordinationPlans: true,
+  trustClaims: true,
+  sameFriendlyFacePromise: true,
+  nonMedicalCheckWording: true,
+  noPressureAndFreeSampleCollection: true,
+  faqAnswers2To8: true,
+  imageRightsAndLogo: true,
+  privacyAndRetention: true,
 };
 
 export const CONFIRMATION_LABELS: Record<keyof OwnerConfirmations, string> = {

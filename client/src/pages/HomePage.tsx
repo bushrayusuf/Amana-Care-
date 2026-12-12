@@ -28,8 +28,6 @@ import {
   FAQ_ITEMS,
   NON_MEDICAL_EMERGENCY_DISCLAIMER,
   PROVIDED_SERVICES_LIST,
-  SAMPLE_COLLECTION_FREE_ITEMS,
-  SAMPLE_COLLECTION_STEPS,
   SERVICES,
   STATS_ITEMS,
   TRUST_MEASURES,
@@ -146,7 +144,7 @@ export function HomePage() {
     <>
       <SeoHead
         title="Amana Care | Non-Medical Elder Support in Aligarh"
-        description="Local, non-medical elder support in Aligarh for families living far away. Regular home visits, wellbeing checks, medicine reminders, sample collection coordination and 24x7 emergency coordination."
+        description="Local, non-medical elder support in Aligarh for families living far away. Regular home visits, wellbeing checks, medicine reminders, doctor coordination and 24x7 emergency coordination."
         path="/"
       />
 
@@ -161,7 +159,7 @@ export function HomePage() {
         />
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <div className="mb-5 flex items-center gap-3">
                 <span className="section-pill-dark">Aligarh · Non-medical elder support</span>
                 <span
@@ -206,10 +204,10 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-6">
               <BrandImagePlaceholder
                 slot="home-hero"
-                alt="Placeholder for warm elder support visit in Aligarh"
+                alt="An older couple seated outdoors on a veranda bench smiling and holding hands with family, while an attendant brings refreshments on a tray."
                 withHeroScrim
               />
             </div>
@@ -257,7 +255,7 @@ export function HomePage() {
               <div className="lg:col-span-6">
                 <BrandImagePlaceholder
                   slot="distance"
-                  alt="Placeholder representing families staying connected across Dubai, London, Toronto, Delhi and Aligarh"
+                  alt="An older couple sitting together on a living room sofa smiling and waving during a smartphone video call with their son."
                 />
               </div>
             </div>
@@ -273,7 +271,7 @@ export function HomePage() {
               <div className="order-2 lg:order-1 lg:col-span-6">
                 <BrandImagePlaceholder
                   slot="family"
-                  alt="Placeholder showing calm everyday support for elderly parents at home"
+                  alt="An older couple and a younger woman smiling together on a living room sofa while a uniformed attendant stands nearby."
                 />
               </div>
 
@@ -332,7 +330,7 @@ export function HomePage() {
               </h2>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {SERVICES.map((service) => {
                 const isExpanded = Boolean(expandedServices[service.anchorId]);
                 const panelId = `service-panel-${service.anchorId}`;
@@ -712,7 +710,7 @@ export function HomePage() {
               <div className="lg:col-span-5">
                 <BrandImagePlaceholder
                   slot="trust-band"
-                  alt="Placeholder highlighting verified local support in Aligarh"
+                  alt="Two Amana Care coordinators reviewing a daily visit checklist on a laptop beside a tracking display."
                 />
               </div>
             </div>
@@ -721,104 +719,7 @@ export function HomePage() {
       </section>
       <TornEdge fill="#3D0F2F" direction="bottom" className="bg-cream" />
 
-      {/* G. SAMPLE COLLECTION (#sample-collection) */}
-      <section id="sample-collection" className="bg-cream py-14 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <Reveal>
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-6">
-                <span className="section-pill-light">CARE THAT STARTS AT HOME</span>
-                <h2 className="mt-4 font-[var(--font-display)] text-[clamp(1.75rem,3.4vw,2.6rem)] font-semibold leading-tight text-plum">
-                  Home sample collection, without the travel.
-                </h2>
-                <p className="mt-4 text-base leading-relaxed text-plum-muted sm:text-lg">
-                  Getting a medical test done shouldn&apos;t always require an elderly parent to
-                  travel. We coordinate home sample collection and delivery to the laboratory your
-                  family chooses.
-                </p>
-
-                <div className="mt-7">
-                  <Link
-                    to="/contact"
-                    className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-plum px-6 py-3 text-base font-semibold text-cream transition-colors hover:bg-plum/90"
-                  >
-                    <span>Request a collection</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6">
-                <BrandImagePlaceholder
-                  slot="sample-collection"
-                  alt="Placeholder for coordinated home diagnostic sample pickup and delivery"
-                />
-              </div>
-            </div>
-
-            {/* Steps block */}
-            <div className="mt-12 rounded-[24px] border border-plum/10 bg-white p-6 shadow-soft sm:p-8">
-              <span className="section-pill-light">HOW IT WORKS</span>
-              <h3 className="mt-3 font-[var(--font-display)] text-2xl font-semibold text-plum">
-                Five simple steps, from request to report.
-              </h3>
-              <p className="mt-2 text-base text-plum-muted">
-                Amana Care coordinates home sample collection and delivery to the diagnostic
-                laboratory chosen by your family.
-              </p>
-
-              <ol className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                {SAMPLE_COLLECTION_STEPS.map((step, index) => (
-                  <li
-                    key={step}
-                    className="flex flex-col gap-2 rounded-2xl bg-cream p-4 ring-1 ring-plum/10"
-                  >
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-plum text-xs font-bold text-yellow">
-                      {index + 1}
-                    </span>
-                    <span className="text-sm font-medium text-plum">{step}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            {/* Two stacked-on-mobile cards (Free vs Please note) */}
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="card-rounded border border-plum/10 bg-lime p-6 shadow-xs sm:p-8">
-                <span className="section-pill-light">WHAT IS FREE?</span>
-                <h3 className="mt-4 font-[var(--font-display)] text-2xl font-semibold text-plum">
-                  Coordination, delivery and reports — at no charge.
-                </h3>
-                <ul className="mt-4 space-y-2.5">
-                  {SAMPLE_COLLECTION_FREE_ITEMS.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-base text-plum">
-                      <CheckCircle2
-                        className="mt-1 h-4 w-4 shrink-0 text-plum"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="card-rounded border border-plum/10 bg-pink p-6 shadow-xs sm:p-8">
-                <span className="section-pill-light">PLEASE NOTE</span>
-                <h3 className="mt-4 font-[var(--font-display)] text-2xl font-semibold text-plum">
-                  Lab charges are paid separately.
-                </h3>
-                <p className="mt-4 text-base leading-relaxed text-plum">
-                  Laboratory test charges are paid separately by the client directly to the
-                  laboratory. You choose the lab — we simply make sure the sample gets there and
-                  the report comes back.
-                </p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* H. TRUST (#trust) */}
+      {/* G. TRUST (#trust) */}
       <section id="trust" className="bg-cream py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>

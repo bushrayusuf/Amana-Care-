@@ -56,7 +56,7 @@ Please review and confirm in writing:
 ## E. FAQ, Images, Logo & Privacy (Checklist Items 10–12)
 - [ ] **Item 10 — FAQ answers 2–8:** Review and approve draft answers 2 through 8 on the Home page FAQ section.
 - [ ] **Item 11 — Photography & logo icon:**
-  - Supply original or properly licensed non-medical photos for the 15 image slots (see `IMAGE_CREDITS.md`).
+  - Confirm commercial/public usage rights for the 4 integrated photographs (`home-hero`, `family`, `about-hero`, `contact-hero`), and optionally supply photos for the 11 remaining placeholder slots (see `IMAGE_CREDITS.md`).
   - Approve the non-clinical heart-handshake logo icon (replacing the heart-with-pulse icon in the earlier design concept).
 - [ ] **Item 12 — Privacy & data retention:**
   - Approve the enquiry form privacy note: *"We use these details to respond to your enquiry. Please do not include sensitive medical records."*

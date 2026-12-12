@@ -6,6 +6,7 @@ import {
   siteConfig,
 } from '../config/siteConfig.js';
 import { BrandLogo } from './BrandLogo.js';
+import { SocialLinksList } from './SocialLinks.js';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -29,6 +30,12 @@ export function Footer() {
               Non-medical elder support in Aligarh — a dependable local presence for families who
               live far away.
             </p>
+            <div>
+              <p className="mb-3 font-[var(--font-sans)] text-xs font-bold uppercase tracking-widest text-yellow">
+                Connect with us
+              </p>
+              <SocialLinksList tone="dark" />
+            </div>
           </div>
 
           {/* Explore */}
@@ -108,14 +115,6 @@ export function Footer() {
                   className="inline-flex min-h-[36px] items-center text-on-plum-muted transition-colors hover:text-cream"
                 >
                   Emergency coordination
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/#sample-collection"
-                  className="inline-flex min-h-[36px] items-center text-on-plum-muted transition-colors hover:text-cream"
-                >
-                  Home sample collection
                 </Link>
               </li>
             </ul>

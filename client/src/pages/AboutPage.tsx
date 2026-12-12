@@ -55,7 +55,7 @@ export function AboutPage() {
             <div className="lg:col-span-6">
               <BrandImagePlaceholder
                 slot="about-hero"
-                alt="Placeholder representing Amana Care supporting families in Aligarh"
+                alt="A uniformed attendant handing a small organizer to an older man seated on a living room sofa with family."
                 withHeroScrim
               />
             </div>
@@ -73,7 +73,7 @@ export function AboutPage() {
               <div className="lg:col-span-5">
                 <BrandImagePlaceholder
                   slot="about-story"
-                  alt="Placeholder illustrating the connection between adult children abroad and parents in Aligarh"
+                  alt="An older couple on a living room sofa smiling and waving during a video call with their adult son."
                 />
               </div>
 
@@ -162,7 +162,7 @@ export function AboutPage() {
               <div className="lg:col-span-5">
                 <BrandImagePlaceholder
                   slot="about-provides"
-                  alt="Placeholder depicting practical non-medical support in Aligarh"
+                  alt="An attendant checking a senior gentleman's blood pressure with a digital monitor while his wife looks on calmly."
                 />
               </div>
             </div>

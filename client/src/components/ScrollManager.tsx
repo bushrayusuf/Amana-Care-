@@ -6,7 +6,7 @@ import { useLocation } from 'react-router';
  * and resets scroll position to top on normal route navigation.
  */
 export function ScrollManager() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -28,7 +28,7 @@ export function ScrollManager() {
 
     window.scrollTo({ top: 0, behavior: 'auto' });
     return undefined;
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
 
   return null;
 }

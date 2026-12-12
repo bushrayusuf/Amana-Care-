@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { BrandLogo } from './BrandLogo.js';
@@ -13,6 +13,7 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
+  const prefersReducedMotion = useReducedMotion();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
@@ -76,9 +77,11 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
 
   const useSolidHeader = !hasDarkHero || isScrolled || isOpen;
 
-  const isHomeActive = location.pathname === '/' && location.hash !== '#services';
+  const isHomeActive = location.pathname === '/' && !location.hash;
   const isAboutActive = location.pathname === '/about';
   const isServicesActive = location.pathname === '/' && location.hash === '#services';
+  const isPlansActive = location.pathname === '/' && location.hash === '#plans';
+  const isFaqActive = location.pathname === '/' && location.hash === '#faq';
   const isContactActive = location.pathname === '/contact';
 
   const navLinkClass = (active: boolean) =>
@@ -197,12 +200,12 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
               <motion.div
                 key="backdrop"
                 aria-hidden="true"
-                className="fixed inset-0 z-50 bg-plum/60"
+                className="fixed inset-0 z-50 bg-plum/60 min-[1100px]:hidden"
                 style={{ backdropFilter: 'blur(2px)' }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
                 onClick={() => setIsOpen(false)}
               />
 
@@ -210,19 +213,23 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
               <motion.div
                 key="drawer"
                 id="mobile-nav-drawer"
+                data-surface="dark"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Navigation menu"
-                className="fixed right-0 top-0 z-50 flex h-full w-[280px] max-w-[85vw] flex-col"
+                className="on-dark fixed right-0 top-0 z-50 flex h-[100dvh] w-[280px] max-w-[85vw] flex-col shadow-2xl min-[1100px]:hidden"
                 style={{ backgroundColor: '#27061f' }}
-                initial={{ x: '100%' }}
+                initial={prefersReducedMotion ? false : { x: '100%' }}
                 animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.24,
+                  ease: [0.32, 0.72, 0, 1],
+                }}
               >
                 {/* Drawer header */}
                 <div
-                  className="flex h-[72px] shrink-0 items-center justify-between px-5"
+                  className="flex h-[72px] shrink-0 items-center justify-between px-4"
                   style={{ borderBottom: '1px solid rgba(251,248,241,0.12)' }}
                 >
                   <Link
@@ -238,7 +245,7 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                     type="button"
                     onClick={() => setIsOpen(false)}
                     aria-label="Close navigation menu"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full text-cream/70 transition-colors hover:bg-white/10 hover:text-cream"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cream/20 bg-cream/10 text-cream transition-colors hover:bg-white/15"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -247,7 +254,7 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                 {/* Nav links */}
                 <nav
                   aria-label="Mobile navigation"
-                  className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-5"
+                  className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4"
                 >
                   <Link
                     to="/"
@@ -268,21 +275,24 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                   <Link
                     to="/#services"
                     onClick={() => setIsOpen(false)}
-                    className={drawerLinkClass(false)}
+                    aria-current={isServicesActive ? 'true' : undefined}
+                    className={drawerLinkClass(isServicesActive)}
                   >
                     Services
                   </Link>
                   <Link
                     to="/#plans"
                     onClick={() => setIsOpen(false)}
-                    className={drawerLinkClass(false)}
+                    aria-current={isPlansActive ? 'true' : undefined}
+                    className={drawerLinkClass(isPlansActive)}
                   >
                     Plans
                   </Link>
                   <Link
                     to="/#faq"
                     onClick={() => setIsOpen(false)}
-                    className={drawerLinkClass(false)}
+                    aria-current={isFaqActive ? 'true' : undefined}
+                    className={drawerLinkClass(isFaqActive)}
                   >
                     FAQ
                   </Link>
@@ -296,7 +306,10 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                   </Link>
 
                   {/* CTA button at bottom */}
-                  <div className="mt-auto pt-6" style={{ borderTop: '1px solid rgba(251,248,241,0.12)', marginTop: 'auto' }}>
+                  <div
+                    className="mt-auto pt-4"
+                    style={{ borderTop: '1px solid rgba(251,248,241,0.12)' }}
+                  >
                     <Link
                       to="/contact"
                       onClick={() => setIsOpen(false)}

@@ -3,15 +3,21 @@ export const KNOWN_PLACEHOLDER_VALUES = [
   '+910000000000',
   'hello@amanacare.in',
   'amanacare.in',
+  'https://amanacare.in',
 ] as const;
 
 export function isPlaceholderOrEmpty(value: string): boolean {
   const trimmed = value.trim().toLowerCase();
   if (!trimmed) return true;
   return KNOWN_PLACEHOLDER_VALUES.some(
-    (placeholder) =>
-      trimmed === placeholder.toLowerCase() || trimmed.includes('amanacare.in'),
+    (placeholder) => trimmed === placeholder.toLowerCase(),
   );
+}
+
+export interface SocialLinks {
+  facebook: string;
+  instagram: string;
+  linkedin: string;
 }
 
 export interface SiteConfig {
@@ -20,6 +26,7 @@ export interface SiteConfig {
   phone: string;
   email: string;
   serviceArea: string;
+  socialLinks: SocialLinks;
   displayFlags: {
     showPricing: boolean;
     showMostChosenBadge: boolean;
@@ -34,9 +41,16 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
   brandName: 'Amana Care',
   tagline: "Your family's care, on your trust.",
-  phone: '',
-  email: '',
+  phone: '+91 88688 85378',
+  email: 'amanacareofficial@gmail.com',
   serviceArea: 'Aligarh, Uttar Pradesh, India',
+  socialLinks: {
+    facebook:
+      'https://www.facebook.com/people/Amana-Care/61596960520073/?rdid=9nnZTi4M4dAFKyAj&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1CVDRtVq14%2F',
+    instagram:
+      'https://www.instagram.com/aman.acare?utm_source=qr&cnvx=MXZsNHBkMTM3NmI3OQ%3D%3D',
+    linkedin: 'https://www.linkedin.com/in/amana-care-3b3522455/',
+  },
   displayFlags: {
     showPricing: true,
     showMostChosenBadge: false,

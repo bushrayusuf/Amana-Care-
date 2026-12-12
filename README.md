@@ -15,8 +15,8 @@ A responsive 3-page website and email enquiry backend for **Amana Care**, a loca
 - Submits visitor enquiries via `POST /api/contact`, sends an internal notification email to Amana Care (`Reply-To: visitor`), and sends an automated acknowledgement email to the visitor (`Reply-To: ACK_REPLY_TO`). The team replies manually from its mailbox.
 
 ### Included vs Excluded
-- **Included:** Responsive UI across mobile/tablet/desktop, central typed business config and owner launch gate, validated contact form (Indian and international phone numbers, Hindi/Urdu names), Resend HTTPS email delivery, duplicate/idempotency protection, IP rate limiting, and a best-effort 3-per-24-hour per-email form limit.
-- **Excluded (by agreement):** No database, CMS, admin dashboard, authentication, patient portal, online payments, subscriptions, appointment booking, chatbot/live chat, Google Maps embed, social media feeds, analytics/tracking, or website WhatsApp integrations (no `wa.me` links or WhatsApp send buttons). *(Note: "Family updates through WhatsApp" and "WhatsApp family report" remain in service/plan copy because they describe Amana Care's offline service to families.)*
+- **Included:** Responsive UI across mobile/tablet/desktop, central typed business config and owner launch gate, four integrated client-supplied photographs (`home-hero`, `family`, `about-hero`, `contact-hero`), official Facebook/Instagram/LinkedIn footer links, validated contact form (Indian and international phone numbers, Hindi/Urdu names), Resend HTTPS email delivery, duplicate/idempotency protection, IP rate limiting, and a best-effort 3-per-24-hour per-email form limit.
+- **Excluded (by agreement):** No database, CMS, admin dashboard, authentication, patient portal, online payments, subscriptions, appointment booking, chatbot/live chat, Google Maps embed, live social media feeds/pixels, analytics/tracking, or website WhatsApp integrations (no `wa.me` links or WhatsApp send buttons). *(Note: "Family updates through WhatsApp" and "WhatsApp family report" remain in service/plan copy because they describe Amana Care's offline service to families.)*
 
 ---
 
@@ -53,8 +53,9 @@ amana-care/
 ├── client/                  # React + Vite frontend (deployed to Netlify)
 │   ├── public/              # favicon.svg, og-image.png
 │   ├── scripts/             # postbuild-seo.ts (per-route static HTML, robots.txt, sitemap.xml)
-│   └── src/
-│       ├── components/      # BrandLogo, Navbar, Footer, TornEdge, Reveal, SeoHead, FinalCta
+│   ├── src/
+│   │   ├── assets/images/   # 4 client-supplied photos (WebP + JPEG fallback)
+│   │   ├── components/      # BrandLogo, Navbar, Footer, TornEdge, Reveal, SeoHead, FinalCta
 │       ├── config/          # siteConfig.ts, plans.ts, claims.ts, confirmations.ts (source of truth)
 │       ├── lib/             # api.ts (fetch + 8s/75s timeout handling)
 │       └── pages/           # HomePage, AboutPage, ContactPage, NotFoundPage

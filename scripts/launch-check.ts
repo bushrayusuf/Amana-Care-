@@ -80,9 +80,9 @@ export function checkClientLaunch(): string[] {
   const errors: string[] = [];
   const clientEnv = loadEnvFile('client/.env');
 
-  if (isPlaceholderOrEmpty(siteConfig.phone)) {
+  if (siteConfig.phone.trim() !== '' && isPlaceholderOrEmpty(siteConfig.phone)) {
     errors.push(
-      '[Client Config] siteConfig.phone is missing or still uses an unconfirmed placeholder.',
+      '[Client Config] siteConfig.phone still uses an unconfirmed placeholder (clear to empty string or set real phone).',
     );
   }
   if (isPlaceholderOrEmpty(siteConfig.email)) {

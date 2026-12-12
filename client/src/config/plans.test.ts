@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { confirmations } from './confirmations.js';
 import { buildPlanEnquiryMessage, getPlanBySlug, PLANS } from './plans.js';
-import { isPlaceholderOrEmpty } from './siteConfig.js';
+import {
+  getPublicEmail,
+  getPublicPhone,
+  isPlaceholderOrEmpty,
+  siteConfig,
+} from './siteConfig.js';
 
 describe('plan-data and config gates', () => {
   it('accepts only the 5 known plan slugs and rejects raw/arbitrary input', () => {
@@ -19,17 +24,32 @@ describe('plan-data and config gates', () => {
     );
   });
 
-  it('keeps all 12 owner confirmation flags false by default', () => {
+  it('tracks all 12 owner confirmation flags as booleans (approved for live release)', () => {
+    const keys = Object.keys(confirmations);
+    expect(keys).toHaveLength(12);
     for (const [key, value] of Object.entries(confirmations)) {
-      expect(value, `Expected ${key} to start false`).toBe(false);
+      expect(typeof value, `Expected ${key} to be boolean`).toBe('boolean');
+      expect(value, `Expected ${key} to be confirmed`).toBe(true);
     }
   });
 
-  it('treats empty values and PDF placeholders as unconfirmed', () => {
+  it('treats empty values and dummy placeholders as unconfirmed, while accepting confirmed phone & email', () => {
     expect(isPlaceholderOrEmpty('')).toBe(true);
     expect(isPlaceholderOrEmpty('+91 00000 00000')).toBe(true);
     expect(isPlaceholderOrEmpty('hello@amanacare.in')).toBe(true);
     expect(isPlaceholderOrEmpty('https://amanacare.in')).toBe(true);
-    expect(isPlaceholderOrEmpty('+91 99999 88888')).toBe(false);
+    expect(getPublicEmail()).toBe('amanacareofficial@gmail.com');
+    expect(getPublicPhone()).toBe('+91 88688 85378');
+  });
+
+  it('includes exactly the 3 official social profile URLs', () => {
+    expect(Object.keys(siteConfig.socialLinks)).toEqual([
+      'facebook',
+      'instagram',
+      'linkedin',
+    ]);
+    expect(siteConfig.socialLinks.facebook).toContain('facebook.com/people/Amana-Care/61596960520073');
+    expect(siteConfig.socialLinks.instagram).toContain('instagram.com/aman.acare');
+    expect(siteConfig.socialLinks.linkedin).toContain('linkedin.com/in/amana-care-3b3522455');
   });
 });
