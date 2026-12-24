@@ -1,7 +1,7 @@
 # Amana Care — QA Report
 
-**Report Date:** 12 December 2026  
-**Build Scope:** Complete 3-route website (`/`, `/about`, `/contact`, plus `noindex` 404 fallback), Home Sample Collection section removed per client request, all 14 remaining photo slots integrated with client-supplied imagery (9 optimized WebP + JPEG assets, 0 placeholders), official email (`amanacareofficial@gmail.com`), official Facebook/Instagram/LinkedIn footer links, responsive portal mobile drawer, independent card expanders, shared Zod validation, Express + Resend API, and production launch gate (`amanacare.in`).
+**Report Date:** 25 December 2026  
+**Build Scope:** Complete 3-route website (`/`, `/about`, `/contact`, plus `noindex` 404 fallback), revised 5 subscription plans (`Emergency Activation`, `Care Lite`, `Basic`, `Plus`, `Advance`), complete removal of Home Safety Observation and unapproved extra facilities, universal Free Home Sample Collection notice across all plans, full English / Hindi / Urdu (`dir="rtl"`) multilingual support with persistence, floating WhatsApp Click-to-Chat (`https://wa.me/918868885378`) and Call Us (`tel:+918868885378`) buttons, client-supplied photography, and official social media links.
 
 ---
 
@@ -9,28 +9,27 @@
 
 | Check | Status | Evidence / Reason |
 |---|---|---|
-| `npm run typecheck` (`shared`, `server`, `client`) | **PASS** | Exited 0 after final code edits. |
+| `npm run typecheck` (`shared`, `server`, `client`) | **PASS** | Exited 0 after final edits. |
 | `npm run lint` (ESLint) | **PASS** | Exited 0; 0 errors, 0 warnings. |
 | `shared` Vitest (`contactSchema.test.ts`) | **PASS** | **7/7 tests passed.** |
-| `client` Vitest (`plans.test.ts`) | **PASS** | **4/4 tests passed** (plans, prefill, all 12 confirmation booleans `true`, email/placeholder gate, 3 social links). |
+| `client` Vitest (`plans.test.ts`) | **PASS** | **5/5 tests passed** (plan slugs, removal of Home Safety Observation & unapproved extras across EN/HI/UR, price preservation, all-plan sample collection, EN/HI/UR WhatsApp URLs + `tel:` reuse of `+91 88688 85378`, 12 confirmations, 3 social URLs). |
 | `server` Vitest + Supertest (`app.test.ts`) | **PASS** | **8/8 tests passed** (`BypassSandbox: true`, mocked email provider). |
-| Full build (`npm run build`) | **PASS** | Compiled `shared/dist`, `server/dist`, and `client/dist` (`DEPLOY_ENV=preview` locally; production builds gate cleanly). |
-| Production Client Gate (`DEPLOY_ENV=production`, `VITE_SITE_URL=https://amanacare.in`, `VITE_API_BASE_URL=https://amana-care-api.onrender.com`) | **PASS** | `npx tsx scripts/launch-check.ts --scope=client` exited `0` (`LAUNCH CHECK PASSED`). |
-| Production Server Gate (simulated production env vars) | **PASS** | Exited `0` with `NODE_ENV=production`, `EMAIL_PROVIDER=resend`, verified `@amanacare.in` sender, `amanacareofficial@gmail.com`, and `https://amanacare.in`. *(Local `server/.env` intentionally stays in preview/sandbox config and reports 4 local env diffs until set in Render.)* |
+| Full build (`npm run build`) | **PASS** | Compiled `shared/dist`, `server/dist`, and `client/dist` cleanly. |
+| Production Client Launch Gate (`launch:check:client`) | **PASS** | Exited `0` with `DEPLOY_ENV=production`, `VITE_SITE_URL=https://amanacare.in`, `VITE_API_BASE_URL=https://amana-care-api.onrender.com`. |
 
 ---
 
-## 2. Browser, Visual & Functional QA (Playwright Chromium)
+## 2. Browser, Multilingual RTL, Floating Contact & Plan QA (Playwright Chromium)
 
-Executed against compiled `node server/dist/index.js` + `vite preview` after final code edits:
+Executed against compiled `node server/dist/index.js` (`EMAIL_PROVIDER=console`) + `vite preview` after final edits:
 
 | Check | Status | Evidence / Reason |
 |---|---|---|
-| Horizontal overflow & single `<h1>` (`320`, `390`, `768`, `1440px`) | **PASS** | 0 overflow or H1 failures across `/`, `/about`, `/contact`. |
-| Home Sample Collection section removal | **PASS** | `hasSampleCollectionSection: false`, `footerSampleLinkExists: false`. |
-| Image integration & zero placeholders | **PASS** | `placeholderCount: 0` across Home & About; `brokenImages: 0` across all pages (`10` Home images including expanded Services, `3` About images, `1` Contact image). Visually inspected screenshots of Trust Band, About Story, and Contact Email card. |
-| Official email display & empty phone omission | **PASS** | Footer and Contact render `mailto:amanacareofficial@gmail.com` cleanly; empty `phone` is omitted with no placeholder shown. |
-| Independent Service & Plan card heights | **PASS** | Expanding Service 1 or Plan 1 changes only that card's height (`items-start`). |
-| Mobile side drawer (`<1100px`) | **PASS** | `280px` dark plum portal drawer opens cleanly, closes on route change and `Escape`, restores focus to toggle. |
-| Console & uncaught page errors | **PASS** | `consoleErrors: []`, `pageErrors: []`. |
-| Live Resend custom domain delivery (`amanacare.in` → external inboxes) | **NOT TESTED** | Local `server/.env` uses Resend sandbox sender `onboarding@resend.dev`; requires DNS verification of `amanacare.in` in Resend + live Render/Netlify deploy before real two-inbox testing. |
+| API health endpoint (`GET /api/health`) | **PASS** | Returned `200 { "status": "ok" }`. |
+| Complete plan revision & removal of Home Safety Observation | **PASS** | Expanded all 5 plan cards in browser: `allPlansHaveFreeSampleText: true`, `anyPlanHasHomeSafety: false`, `hasHomeSafetyText: false` across entire Home page. |
+| English / Hindi / Urdu switching & persistence | **PASS** | Verified switching EN → HI (`dir="ltr"`, `lang="hi"`) → UR (`dir="rtl"`, `lang="ur"`), reloaded browser → Urdu RTL persisted (`urAfterReload.lang === "ur"`, `dir === "rtl"`). |
+| RTL & responsive overflow across viewports | **PASS** | Verified 0 horizontal overflow (`scrollWidth <= clientWidth`) in Urdu RTL across `320`, `390`, `768`, `1100`, `1152`, `1280px` on `/`, `/about`, `/contact`, and English `320px`. Verified Urdu RTL mobile drawer opens cleanly at `left: 0, width: 280`. |
+| Floating WhatsApp & Call Us buttons | **PASS** | Verified fixed bottom-right stack (`12px` vertical gap, zero overlap), `tel:+918868885378`, and dynamic `https://wa.me/918868885378?text=...` messages changing for English, Hindi, and Urdu. |
+| Localized `?plan=plus`, validation & compiled server form submit | **PASS** | On `/contact?plan=plus` in Urdu: prefill message localized cleanly, invalid submit displayed localized `#fullName-error`, and valid Urdu enquiry submission (`فاطمہ زہرا`) hit compiled Express server and rendered `"ٹیسٹ موڈ: کوئی ای میل نہیں بھیجا گیا۔"`. |
+| Console & page errors | **PASS** | `consoleErrors: []`, `pageErrors: []`. |
+| Live Resend custom domain delivery (`amanacare.in` → real inboxes) | **NOT TESTED** | Pending Hostinger DNS verification for `amanacare.in` in Resend + live Render/Netlify deploy. |

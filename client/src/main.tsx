@@ -17,11 +17,14 @@ import '@fontsource/figtree/700.css';
 
 import './index.css';
 import App from './App.js';
+import { LanguageProvider } from './i18n/LanguageContext.js';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>
     </BrowserRouter>
   </StrictMode>,
 );

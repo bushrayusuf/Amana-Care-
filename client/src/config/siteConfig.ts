@@ -62,6 +62,25 @@ export function getPublicPhone(): string | null {
   return siteConfig.phone.trim();
 }
 
+export function getPhoneDigits(): string | null {
+  const phone = getPublicPhone();
+  if (!phone) return null;
+  const digits = phone.replace(/[^\d]/g, '');
+  return digits.length >= 10 ? digits : null;
+}
+
+export function getTelHref(): string | null {
+  const phone = getPublicPhone();
+  if (!phone) return null;
+  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+}
+
+export function getWhatsAppUrl(message: string): string | null {
+  const digits = getPhoneDigits();
+  if (!digits) return null;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}
+
 export function getPublicEmail(): string | null {
   if (isPlaceholderOrEmpty(siteConfig.email)) return null;
   return siteConfig.email.trim();

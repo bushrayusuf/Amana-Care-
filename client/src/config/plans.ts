@@ -3,18 +3,14 @@ export type PlanSlug = 'emergency' | 'care-lite' | 'basic' | 'plus' | 'advance';
 export type PlanCardTone = 'pink' | 'peach' | 'lime' | 'yellow' | 'plum';
 
 export type ComparisonRowKey =
-  | 'visitFrequency'
-  | 'visitLength'
+  | 'visitSchedule'
+  | 'visitDuration'
   | 'helpline24x7'
   | 'emergencyCoordination'
-  | 'basicWellbeingCheck'
   | 'bpCheck'
-  | 'medicineReminders'
-  | 'homeSafetyObservation'
-  | 'whatsappFamilyReport'
-  | 'medicinePickupGroceries'
+  | 'whatsappReports'
   | 'doctorCoordination'
-  | 'advancedChecksAndAdmission';
+  | 'homeSampleCollection';
 
 export type ComparisonCellValue = '✓' | '—' | string;
 
@@ -26,14 +22,15 @@ export interface PlanDefinition {
   price: string;
   billingPeriod: 'year' | 'month';
   summary: string;
-  featuresIntro?: string;
   features: readonly string[];
-  /**
-   * Stored separately from `features` so the comparison table preserves the
-   * design PDF table cells verbatim without silent reconciliation.
-   */
   comparisonCells: Record<ComparisonRowKey, ComparisonCellValue>;
 }
+
+export const FREE_SAMPLE_COLLECTION_WORDING =
+  "If a doctor has prescribed a laboratory test, a sample will be collected free of cost from your home. If you have a preferred or recommended laboratory, the sample can be sent there for testing, subject to the laboratory's availability and service coverage.";
+
+export const FREE_SAMPLE_COLLECTION_CONDITIONS =
+  'Laboratory testing charges are paid separately to the laboratory. Amana Care does not operate its own laboratory and does not guarantee laboratory availability or report delivery times.';
 
 export const PLANS: readonly PlanDefinition[] = [
   {
@@ -43,27 +40,24 @@ export const PLANS: readonly PlanDefinition[] = [
     tone: 'pink',
     price: '₹999',
     billingPeriod: 'year',
-    summary: 'For families looking for emergency coordination without regular visits.',
+    summary: 'For families seeking on-activation emergency coordination without regular visits.',
     features: [
-      '24x7 emergency helpline',
-      'Ambulance and doctor coordination',
-      'Family notification',
-      'Local transport arrangement',
+      '24×7 emergency helpline availability (helpline & coordination support)',
+      'Emergency & doctor coordination assistance',
+      'Family notification during urgent situations',
+      'Local transport coordination (subject to availability)',
       'Caregiver assistance for up to two hours during one activation',
+      'Free home sample collection for doctor-prescribed laboratory tests',
     ],
     comparisonCells: {
-      visitFrequency: 'On activation',
-      visitLength: '—',
+      visitSchedule: 'On activation',
+      visitDuration: '—',
       helpline24x7: '✓',
       emergencyCoordination: '✓',
-      basicWellbeingCheck: '—',
       bpCheck: '—',
-      medicineReminders: '—',
-      homeSafetyObservation: '—',
-      whatsappFamilyReport: '—',
-      medicinePickupGroceries: '—',
+      whatsappReports: '—',
       doctorCoordination: '✓',
-      advancedChecksAndAdmission: '—',
+      homeSampleCollection: '✓',
     },
   },
   {
@@ -73,28 +67,23 @@ export const PLANS: readonly PlanDefinition[] = [
     tone: 'peach',
     price: '₹999',
     billingPeriod: 'month',
-    summary: 'For largely independent parents who would benefit from regular weekly check-ins.',
+    summary: 'Helpline coordination, basic BP checking, and doctor coordination.',
     features: [
-      'One visit every week',
-      '20–30 minutes per visit',
-      'Basic wellbeing check',
-      'Conversation and emotional support',
-      'Basic home safety observation',
-      'Weekly family update',
+      '24×7 emergency helpline availability (helpline & coordination support)',
+      'Emergency coordination',
+      'Basic BP checking (measurement service only, not diagnosis or treatment)',
+      'Doctor coordination (appointment & coordination assistance)',
+      'Free home sample collection for doctor-prescribed laboratory tests',
     ],
     comparisonCells: {
-      visitFrequency: 'Weekly',
-      visitLength: '20–30 min',
-      helpline24x7: '—',
-      emergencyCoordination: '—',
-      basicWellbeingCheck: '✓',
-      bpCheck: '—',
-      medicineReminders: '—',
-      homeSafetyObservation: 'Basic',
-      whatsappFamilyReport: 'Weekly',
-      medicinePickupGroceries: '—',
-      doctorCoordination: '—',
-      advancedChecksAndAdmission: '—',
+      visitSchedule: '—',
+      visitDuration: '—',
+      helpline24x7: '✓',
+      emergencyCoordination: '✓',
+      bpCheck: '✓',
+      whatsappReports: '—',
+      doctorCoordination: '✓',
+      homeSampleCollection: '✓',
     },
   },
   {
@@ -104,29 +93,23 @@ export const PLANS: readonly PlanDefinition[] = [
     tone: 'lime',
     price: '₹2,499',
     billingPeriod: 'month',
-    summary: 'For families who want consistent daily monitoring.',
+    summary: 'Regular support with home visits and WhatsApp reports three times a week.',
     features: [
-      'Daily home visits',
-      '20–30 minutes per visit',
-      'BP check',
-      'Medicine reminders',
-      'Five-point home safety observation',
-      'Daily WhatsApp family report',
-      'Emergency coordination',
+      '24×7 emergency helpline availability (helpline & coordination support)',
+      'Home visits 3 times a week (not daily)',
+      'WhatsApp reports 3 times a week',
+      'Doctor coordination (appointment & coordination assistance)',
+      'Free home sample collection for doctor-prescribed laboratory tests',
     ],
     comparisonCells: {
-      visitFrequency: 'Daily',
-      visitLength: '20–30 min',
-      helpline24x7: '—',
-      emergencyCoordination: '✓',
-      basicWellbeingCheck: '✓',
-      bpCheck: '✓',
-      medicineReminders: '✓',
-      homeSafetyObservation: 'Five-point',
-      whatsappFamilyReport: 'Daily',
-      medicinePickupGroceries: '—',
-      doctorCoordination: '—',
-      advancedChecksAndAdmission: '—',
+      visitSchedule: '3 times a week',
+      visitDuration: '—',
+      helpline24x7: '✓',
+      emergencyCoordination: '—',
+      bpCheck: '—',
+      whatsappReports: '3 times a week',
+      doctorCoordination: '✓',
+      homeSampleCollection: '✓',
     },
   },
   {
@@ -136,29 +119,22 @@ export const PLANS: readonly PlanDefinition[] = [
     tone: 'yellow',
     price: '₹4,499',
     billingPeriod: 'month',
-    summary: 'For parents who need additional practical assistance.',
-    featuresIntro: 'Everything in Basic, plus:',
+    summary: 'Daily 20–30 minute home visits with 24×7 emergency helpline support.',
     features: [
-      '30–45 minutes per daily visit',
-      'Medicine pickup: two trips per month',
-      'Grocery assistance: two trips per month',
-      'Weekly pill-box audit',
-      'Doctor appointment coordination',
-      'Detailed daily report',
+      'Daily home visits',
+      '20–30 minutes per visit',
+      '24×7 emergency helpline availability (helpline & coordination support)',
+      'Free home sample collection for doctor-prescribed laboratory tests',
     ],
     comparisonCells: {
-      visitFrequency: 'Daily',
-      visitLength: '30–45 min',
-      helpline24x7: '—',
-      emergencyCoordination: '✓',
-      basicWellbeingCheck: '✓',
-      bpCheck: '✓',
-      medicineReminders: '✓',
-      homeSafetyObservation: 'Five-point',
-      whatsappFamilyReport: 'Detailed daily',
-      medicinePickupGroceries: '2 + 2 trips / month',
-      doctorCoordination: '✓',
-      advancedChecksAndAdmission: '—',
+      visitSchedule: 'Daily',
+      visitDuration: '20–30 min',
+      helpline24x7: '✓',
+      emergencyCoordination: '—',
+      bpCheck: '—',
+      whatsappReports: '—',
+      doctorCoordination: '—',
+      homeSampleCollection: '✓',
     },
   },
   {
@@ -168,30 +144,21 @@ export const PLANS: readonly PlanDefinition[] = [
     tone: 'plum',
     price: '₹6,999',
     billingPeriod: 'month',
-    summary: 'For families looking for a more comprehensive support arrangement.',
-    featuresIntro: 'Everything in Plus, plus:',
+    summary: 'Extended 45–50 minute home visits with 24×7 emergency helpline support.',
     features: [
-      '60–90 minutes per daily visit',
-      'One doctor escort per month',
-      'Basic blood sugar check',
-      'Hospital admission coordination',
-      'Test report collection',
-      'Priority emergency response',
-      'Four additional errands per month',
+      'Home visits lasting 45–50 minutes',
+      '24×7 emergency helpline availability (helpline & coordination support)',
+      'Free home sample collection for doctor-prescribed laboratory tests',
     ],
     comparisonCells: {
-      visitFrequency: 'Daily',
-      visitLength: '60–90 min',
-      helpline24x7: '—',
-      emergencyCoordination: 'Priority',
-      basicWellbeingCheck: '✓',
-      bpCheck: '✓',
-      medicineReminders: '✓',
-      homeSafetyObservation: 'Five-point',
-      whatsappFamilyReport: 'Detailed daily',
-      medicinePickupGroceries: 'Plus 4 errands',
-      doctorCoordination: 'Escort ×1 / month',
-      advancedChecksAndAdmission: '✓',
+      visitSchedule: 'Scheduled (confirm frequency)',
+      visitDuration: '45–50 min',
+      helpline24x7: '✓',
+      emergencyCoordination: '—',
+      bpCheck: '—',
+      whatsappReports: '—',
+      doctorCoordination: '—',
+      homeSampleCollection: '✓',
     },
   },
 ] as const;
@@ -200,21 +167,14 @@ export const COMPARISON_ROWS: ReadonlyArray<{
   key: ComparisonRowKey;
   label: string;
 }> = [
-  { key: 'visitFrequency', label: 'Visit frequency' },
-  { key: 'visitLength', label: 'Visit length' },
-  { key: 'helpline24x7', label: '24x7 emergency helpline' },
+  { key: 'visitSchedule', label: 'Home visits' },
+  { key: 'visitDuration', label: 'Visit duration' },
+  { key: 'helpline24x7', label: '24×7 emergency helpline (coordination)' },
   { key: 'emergencyCoordination', label: 'Emergency coordination' },
-  { key: 'basicWellbeingCheck', label: 'Basic wellbeing check' },
-  { key: 'bpCheck', label: 'BP check' },
-  { key: 'medicineReminders', label: 'Medicine reminders' },
-  { key: 'homeSafetyObservation', label: 'Home safety observation' },
-  { key: 'whatsappFamilyReport', label: 'WhatsApp family report' },
-  { key: 'medicinePickupGroceries', label: 'Medicine pickup / groceries' },
+  { key: 'bpCheck', label: 'Basic BP checking (measurement only)' },
+  { key: 'whatsappReports', label: 'WhatsApp reports' },
   { key: 'doctorCoordination', label: 'Doctor coordination' },
-  {
-    key: 'advancedChecksAndAdmission',
-    label: 'Blood sugar check · test reports · hospital admission',
-  },
+  { key: 'homeSampleCollection', label: 'Free home sample collection (doctor-prescribed)' },
 ];
 
 export function getPlanBySlug(slug: string | null | undefined): PlanDefinition | null {

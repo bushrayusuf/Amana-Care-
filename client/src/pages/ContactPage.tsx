@@ -22,13 +22,13 @@ import { BrandImagePlaceholder } from '../components/BrandImagePlaceholder.js';
 import { SeoHead } from '../components/SeoHead.js';
 import { SocialLinksList } from '../components/SocialLinks.js';
 import { TornEdge } from '../components/TornEdge.js';
-import { NON_MEDICAL_EMERGENCY_DISCLAIMER } from '../config/claims.js';
-import { buildPlanEnquiryMessage, getPlanBySlug } from '../config/plans.js';
+import { getPlanBySlug } from '../config/plans.js';
 import {
   getPublicEmail,
   getPublicPhone,
-  siteConfig,
+  getTelHref,
 } from '../config/siteConfig.js';
+import { useLanguage } from '../i18n/useLanguage.js';
 import { submitContactEnquiry } from '../lib/api.js';
 
 function createSubmissionMeta(): { submissionId: string; submittedAt: string } {
@@ -46,8 +46,17 @@ function createSubmissionMeta(): { submissionId: string; submittedAt: string } {
 type SubmitStatus =
   | { state: 'idle' }
   | { state: 'submitting'; slow: boolean }
-  | { state: 'success'; text: string; tone: 'full' | 'partial' | 'simulated' }
-  | { state: 'error'; text: string };
+  | { state: 'success'; tone: 'full' | 'partial' | 'simulated' }
+  | {
+      state: 'error';
+      kind:
+        | 'validation'
+        | 'network_timeout'
+        | 'email_daily_limit'
+        | 'ip_rate_limit'
+        | 'send_unconfirmed'
+        | 'default';
+    };
 
 const FIELD_VALIDATORS = {
   fullName: fullNameSchema,
@@ -57,15 +66,20 @@ const FIELD_VALIDATORS = {
 } as const;
 
 export function ContactPage() {
+  const { t, language } = useLanguage();
   const [searchParams] = useSearchParams();
   const planSlugParam = searchParams.get('plan');
   const matchedPlan = getPlanBySlug(planSlugParam);
+
+  const matchedPlanTranslation = matchedPlan
+    ? t.home.plansSection.plans[matchedPlan.slug]
+    : null;
 
   const [values, setValues] = useState<ContactFormInput>(() => ({
     fullName: '',
     email: '',
     phone: '',
-    message: matchedPlan ? buildPlanEnquiryMessage(matchedPlan) : '',
+    message: matchedPlanTranslation ? matchedPlanTranslation.enquiryPrefillMessage : '',
   }));
   const [honeypot, setHoneypot] = useState('');
   const [fieldErrors, setFieldErrors] = useState<
@@ -83,19 +97,25 @@ export function ContactPage() {
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const publicPhone = getPublicPhone();
+  const telHref = getTelHref();
   const publicEmail = getPublicEmail();
   const isDev = import.meta.env.DEV;
 
-  // Apply validated ?plan= prefill only if user hasn't typed a custom message yet.
+  const translateValidationMessage = (rawMessage: string | undefined): string => {
+    if (!rawMessage) return t.contact.form.invalidFallback;
+    return t.contact.validationMap[rawMessage] ?? rawMessage;
+  };
+
+  // Apply validated ?plan= prefill (and update if language changes before user edits)
   useEffect(() => {
-    if (matchedPlan && !messageEditedByUser) {
-      const prefilled = buildPlanEnquiryMessage(matchedPlan);
+    if (matchedPlanTranslation && !messageEditedByUser) {
+      const prefilled = matchedPlanTranslation.enquiryPrefillMessage;
       setValues((prev) =>
         prev.message === prefilled ? prev : { ...prev, message: prefilled },
       );
       submissionMetaRef.current = createSubmissionMeta();
     }
-  }, [matchedPlan, messageEditedByUser]);
+  }, [matchedPlanTranslation, messageEditedByUser, language]);
 
   const updateField = (field: ContactFieldName, nextValue: string) => {
     if (field === 'message') {
@@ -103,7 +123,6 @@ export function ContactPage() {
     }
     setValues((prev) => {
       if (prev[field] === nextValue) return prev;
-      // Renew submissionId & submittedAt whenever fields change so a new submission is distinct.
       submissionMetaRef.current = createSubmissionMeta();
       return { ...prev, [field]: nextValue };
     });
@@ -121,7 +140,7 @@ export function ContactPage() {
     setFieldErrors((prev) => {
       const copy = { ...prev };
       if (!parsed.success) {
-        copy[field] = parsed.error.issues[0]?.message ?? 'Invalid value.';
+        copy[field] = parsed.error.issues[0]?.message ?? t.contact.form.invalidFallback;
       } else {
         delete copy[field];
       }
@@ -148,7 +167,34 @@ export function ContactPage() {
   };
 
   const withFallbackEmailText = (base: string) =>
-    publicEmail ? `${base} You can also email us directly at ${publicEmail}.` : base;
+    publicEmail
+      ? `${base} ${t.contact.form.fallbackEmailSuffix.replace('{email}', publicEmail)}`
+      : base;
+
+  const getStatusText = (): string => {
+    if (status.state === 'success') {
+      if (status.tone === 'simulated') return t.contact.form.statusSimulated;
+      if (status.tone === 'full') return t.contact.form.statusSuccessFull;
+      return t.contact.form.statusSuccessPartial;
+    }
+    if (status.state === 'error') {
+      switch (status.kind) {
+        case 'validation':
+          return t.contact.form.statusValidationError;
+        case 'email_daily_limit':
+          return withFallbackEmailText(t.contact.form.statusEmailDailyLimit);
+        case 'ip_rate_limit':
+          return t.contact.form.statusIpRateLimit;
+        case 'send_unconfirmed':
+          return withFallbackEmailText(t.contact.form.statusSendUnconfirmed);
+        case 'network_timeout':
+          return withFallbackEmailText(t.contact.form.statusNetworkTimeout);
+        default:
+          return withFallbackEmailText(t.contact.form.statusDefaultError);
+      }
+    }
+    return '';
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -164,10 +210,7 @@ export function ContactPage() {
         }
       }
       setFieldErrors(nextErrors);
-      setStatus({
-        state: 'error',
-        text: 'Please check the highlighted fields below.',
-      });
+      setStatus({ state: 'error', kind: 'validation' });
       focusFirstError(nextErrors);
       return;
     }
@@ -202,35 +245,17 @@ export function ContactPage() {
         submissionMetaRef.current = createSubmissionMeta();
 
         if (data.simulated) {
-          setStatus({
-            state: 'success',
-            tone: 'simulated',
-            text: 'Test mode: no email was sent.',
-          });
+          setStatus({ state: 'success', tone: 'simulated' });
         } else if (data.ackSent) {
-          setStatus({
-            state: 'success',
-            tone: 'full',
-            text: 'Thank you. We have received your enquiry. A confirmation email is on its way; please also check your spam folder.',
-          });
+          setStatus({ state: 'success', tone: 'full' });
         } else {
-          setStatus({
-            state: 'success',
-            tone: 'partial',
-            text: "Thank you. We have received your enquiry, but we could not confirm that your confirmation email was sent. You don't need to submit again.",
-          });
+          setStatus({ state: 'success', tone: 'partial' });
         }
         return;
       }
 
       if (result.kind === 'network_or_timeout') {
-        // Keep the same submissionId and submittedAt while fields are unchanged!
-        setStatus({
-          state: 'error',
-          text: withFallbackEmailText(
-            'We could not confirm whether your enquiry was sent. You can try again without changing the form.',
-          ),
-        });
+        setStatus({ state: 'error', kind: 'network_timeout' });
         return;
       }
 
@@ -242,40 +267,19 @@ export function ContactPage() {
 
       switch (error.code) {
         case 'EMAIL_DAILY_LIMIT':
-          setStatus({
-            state: 'error',
-            text: withFallbackEmailText(
-              'This email address has reached the website limit of 3 enquiries in 24 hours. Please try again later.',
-            ),
-          });
+          setStatus({ state: 'error', kind: 'email_daily_limit' });
           break;
         case 'IP_RATE_LIMIT':
-          setStatus({
-            state: 'error',
-            text: 'Too many attempts. Please wait a few minutes and try again.',
-          });
+          setStatus({ state: 'error', kind: 'ip_rate_limit' });
           break;
         case 'SEND_UNCONFIRMED':
-          setStatus({
-            state: 'error',
-            text: withFallbackEmailText(
-              'We could not confirm whether your enquiry was sent. You can try again without changing the form.',
-            ),
-          });
+          setStatus({ state: 'error', kind: 'send_unconfirmed' });
           break;
         case 'VALIDATION_ERROR':
-          setStatus({
-            state: 'error',
-            text: 'Please check the highlighted fields below.',
-          });
+          setStatus({ state: 'error', kind: 'validation' });
           break;
         default:
-          setStatus({
-            state: 'error',
-            text: withFallbackEmailText(
-              'Sorry, we could not send your enquiry. Please try again.',
-            ),
-          });
+          setStatus({ state: 'error', kind: 'default' });
           break;
       }
     } finally {
@@ -284,12 +288,13 @@ export function ContactPage() {
   };
 
   const isSubmitting = status.state === 'submitting';
+  const statusText = getStatusText();
 
   return (
     <>
       <SeoHead
-        title="Contact Amana Care | Talk to Our Team"
-        description="Send an enquiry to Amana Care about non-medical elder support for your parents in Aligarh. Our team will review your enquiry and reply by email."
+        title={t.contact.seoTitle}
+        description={t.contact.seoDescription}
         path="/contact"
       />
 
@@ -301,13 +306,12 @@ export function ContactPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <span className="section-pill-dark">CONTACT</span>
+              <span className="section-pill-dark">{t.contact.hero.pill}</span>
               <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,4.5vw,3.25rem)] font-semibold leading-tight text-cream">
-                Talk to our team.
+                {t.contact.hero.heading}
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-on-plum-muted sm:text-lg">
-                Tell us about your parents. Our team will review your enquiry, reply to you and help
-                you choose the right level of support.
+                {t.contact.hero.subtitle}
               </p>
 
               <div className="mt-6 lg:hidden">
@@ -315,7 +319,7 @@ export function ContactPage() {
                   href="#enquiry-form"
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-yellow px-5 py-2.5 text-sm font-semibold text-plum"
                 >
-                  <span>Go to enquiry form</span>
+                  <span>{t.contact.hero.jumpToForm}</span>
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
@@ -324,7 +328,7 @@ export function ContactPage() {
             <div className="lg:col-span-6">
               <BrandImagePlaceholder
                 slot="contact-hero"
-                alt="Two uniformed coordinators at a bright office desk, one speaking on a telephone while taking notes and the other using a headset and tablet."
+                alt={t.contact.hero.imageAlt}
                 withHeroScrim
               />
             </div>
@@ -342,19 +346,18 @@ export function ContactPage() {
             <div className="space-y-6 lg:col-span-5">
               <div>
                 <h2 className="font-[var(--font-display)] text-[clamp(1.75rem,3.2vw,2.4rem)] font-semibold leading-tight text-plum">
-                  A little closer, even when you are far away.
+                  {t.contact.info.heading}
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-plum-muted">
-                  Whether you are in Dubai, London, Toronto or Delhi — send us an enquiry at any
-                  time. For emergencies in Aligarh, our 24x7 helpline is available to plan members.
+                  {t.contact.info.description}
                 </p>
                 <p className="mt-3 rounded-2xl border border-plum/12 bg-white p-4 text-sm font-medium text-plum">
-                  {NON_MEDICAL_EMERGENCY_DISCLAIMER}
+                  {t.meta.nonMedicalEmergencyDisclaimer}
                 </p>
               </div>
 
               <div className="space-y-4">
-                {publicPhone ? (
+                {publicPhone && telHref ? (
                   <div className="card-rounded flex items-start gap-4 border border-plum/10 bg-white p-5 shadow-2xs">
                     <span
                       className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime text-plum"
@@ -364,10 +367,11 @@ export function ContactPage() {
                     </span>
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-plum-muted">
-                        Phone
+                        {t.contact.info.phoneLabel}
                       </p>
                       <a
-                        href={`tel:${publicPhone.replace(/[^\d+]/g, '')}`}
+                        href={telHref}
+                        dir="ltr"
                         className="mt-1 inline-block text-base font-semibold text-plum hover:underline"
                       >
                         {publicPhone}
@@ -384,10 +388,10 @@ export function ContactPage() {
                     </span>
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-plum-muted">
-                        Phone
+                        {t.contact.info.phoneLabel}
                       </p>
                       <p className="mt-1 text-sm font-medium text-plum-muted">
-                        Not yet provided (hidden in production until confirmed)
+                        {t.contact.info.notProvidedDev}
                       </p>
                     </div>
                   </div>
@@ -403,10 +407,11 @@ export function ContactPage() {
                     </span>
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-plum-muted">
-                        Email
+                        {t.contact.info.emailLabel}
                       </p>
                       <a
                         href={`mailto:${publicEmail}`}
+                        dir="ltr"
                         className="mt-1 inline-block break-all text-base font-semibold text-plum hover:underline"
                       >
                         {publicEmail}
@@ -423,10 +428,10 @@ export function ContactPage() {
                     </span>
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-plum-muted">
-                        Email
+                        {t.contact.info.emailLabel}
                       </p>
                       <p className="mt-1 text-sm font-medium text-plum-muted">
-                        Not yet provided (hidden in production until confirmed)
+                        {t.contact.info.notProvidedDev}
                       </p>
                     </div>
                   </div>
@@ -441,17 +446,17 @@ export function ContactPage() {
                   </span>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-plum-muted">
-                      Service area
+                      {t.contact.info.serviceAreaLabel}
                     </p>
                     <p className="mt-1 text-base font-semibold text-plum">
-                      {siteConfig.serviceArea}
+                      {t.meta.serviceArea}
                     </p>
                   </div>
                 </div>
 
                 <div className="card-rounded border border-plum/10 bg-white p-5 shadow-2xs">
                   <p className="text-xs font-bold uppercase tracking-wider text-plum-muted">
-                    Social media
+                    {t.contact.info.socialMediaLabel}
                   </p>
                   <div className="mt-3">
                     <SocialLinksList tone="light" />
@@ -467,11 +472,11 @@ export function ContactPage() {
                 className="rounded-[24px] border border-plum/10 bg-peach p-6 shadow-soft sm:p-8"
               >
                 <h2 className="font-[var(--font-display)] text-2xl font-semibold text-plum">
-                  Send an enquiry
+                  {t.contact.form.heading}
                 </h2>
-                {matchedPlan && (
+                {matchedPlanTranslation && (
                   <p className="mt-2 inline-flex rounded-full bg-white/85 px-3.5 py-1 text-xs font-semibold text-plum">
-                    Enquiring about: {matchedPlan.name}
+                    {t.contact.form.enquiringAboutPrefix} {matchedPlanTranslation.name}
                   </p>
                 )}
 
@@ -479,7 +484,7 @@ export function ContactPage() {
                   {/* Honeypot field — off-screen, non-tabbable */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none fixed -left-[9999px] top-auto h-px w-px overflow-hidden opacity-0"
+                    className="pointer-events-none fixed -start-[9999px] top-auto h-px w-px overflow-hidden opacity-0"
                   >
                     <label htmlFor="contactFaxExt">Extension</label>
                     <input
@@ -498,7 +503,7 @@ export function ContactPage() {
                       htmlFor="fullName"
                       className="block text-xs font-bold uppercase tracking-wider text-plum"
                     >
-                      Full Name <span className="text-error">*</span>
+                      {t.contact.form.fullNameLabel} <span className="text-error">*</span>
                     </label>
                     <input
                       ref={fullNameRef}
@@ -513,11 +518,11 @@ export function ContactPage() {
                       aria-invalid={Boolean(fieldErrors.fullName)}
                       aria-describedby={fieldErrors.fullName ? 'fullName-error' : undefined}
                       className="mt-2 block min-h-[48px] w-full rounded-xl border border-plum/20 bg-white px-4 py-3 text-base text-plum placeholder:text-plum-muted/70"
-                      placeholder="Your full name"
+                      placeholder={t.contact.form.fullNamePlaceholder}
                     />
                     {fieldErrors.fullName && (
                       <p id="fullName-error" className="mt-1.5 text-sm font-medium text-error">
-                        {fieldErrors.fullName}
+                        {translateValidationMessage(fieldErrors.fullName)}
                       </p>
                     )}
                   </div>
@@ -527,7 +532,7 @@ export function ContactPage() {
                       htmlFor="email"
                       className="block text-xs font-bold uppercase tracking-wider text-plum"
                     >
-                      Email <span className="text-error">*</span>
+                      {t.contact.form.emailLabel} <span className="text-error">*</span>
                     </label>
                     <input
                       ref={emailRef}
@@ -536,6 +541,7 @@ export function ContactPage() {
                       type="email"
                       inputMode="email"
                       autoComplete="email"
+                      dir="ltr"
                       required
                       value={values.email}
                       onChange={(e) => updateField('email', e.target.value)}
@@ -543,11 +549,11 @@ export function ContactPage() {
                       aria-invalid={Boolean(fieldErrors.email)}
                       aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                       className="mt-2 block min-h-[48px] w-full rounded-xl border border-plum/20 bg-white px-4 py-3 text-base text-plum placeholder:text-plum-muted/70"
-                      placeholder="you@example.com"
+                      placeholder={t.contact.form.emailPlaceholder}
                     />
                     {fieldErrors.email && (
                       <p id="email-error" className="mt-1.5 text-sm font-medium text-error">
-                        {fieldErrors.email}
+                        {translateValidationMessage(fieldErrors.email)}
                       </p>
                     )}
                   </div>
@@ -557,7 +563,7 @@ export function ContactPage() {
                       htmlFor="phone"
                       className="block text-xs font-bold uppercase tracking-wider text-plum"
                     >
-                      Phone <span className="text-error">*</span>
+                      {t.contact.form.phoneLabel} <span className="text-error">*</span>
                     </label>
                     <input
                       ref={phoneRef}
@@ -566,6 +572,7 @@ export function ContactPage() {
                       type="tel"
                       inputMode="tel"
                       autoComplete="tel"
+                      dir="ltr"
                       required
                       value={values.phone}
                       onChange={(e) => updateField('phone', e.target.value)}
@@ -575,14 +582,14 @@ export function ContactPage() {
                         fieldErrors.phone ? 'phone-helper phone-error' : 'phone-helper'
                       }
                       className="mt-2 block min-h-[48px] w-full rounded-xl border border-plum/20 bg-white px-4 py-3 text-base text-plum placeholder:text-plum-muted/70"
-                      placeholder="+971 50 123 4567 or 98765 43210"
+                      placeholder={t.contact.form.phonePlaceholder}
                     />
                     <p id="phone-helper" className="mt-1.5 text-xs font-medium text-plum-muted">
-                      Include your country code if you are outside India, e.g. +971…
+                      {t.contact.form.phoneHelper}
                     </p>
                     {fieldErrors.phone && (
                       <p id="phone-error" className="mt-1.5 text-sm font-medium text-error">
-                        {fieldErrors.phone}
+                        {translateValidationMessage(fieldErrors.phone)}
                       </p>
                     )}
                   </div>
@@ -592,7 +599,7 @@ export function ContactPage() {
                       htmlFor="message"
                       className="block text-xs font-bold uppercase tracking-wider text-plum"
                     >
-                      Enquiry / Message <span className="text-error">*</span>
+                      {t.contact.form.messageLabel} <span className="text-error">*</span>
                     </label>
                     <textarea
                       ref={messageRef}
@@ -606,11 +613,11 @@ export function ContactPage() {
                       aria-invalid={Boolean(fieldErrors.message)}
                       aria-describedby={fieldErrors.message ? 'message-error' : undefined}
                       className="mt-2 block w-full rounded-xl border border-plum/20 bg-white px-4 py-3 text-base text-plum placeholder:text-plum-muted/70"
-                      placeholder="Their age, daily routine, what worries you most…"
+                      placeholder={t.contact.form.messagePlaceholder}
                     />
                     {fieldErrors.message && (
                       <p id="message-error" className="mt-1.5 text-sm font-medium text-error">
-                        {fieldErrors.message}
+                        {translateValidationMessage(fieldErrors.message)}
                       </p>
                     )}
                   </div>
@@ -627,10 +634,10 @@ export function ContactPage() {
                           aria-hidden="true"
                         />
                         <div>
-                          <p>Sending your enquiry…</p>
+                          <p>{t.contact.form.loadingText}</p>
                           {status.slow && (
                             <p className="mt-1 text-plum-muted">
-                              This is taking longer than usual. Please keep this page open.
+                              {t.contact.form.slowText}
                             </p>
                           )}
                         </div>
@@ -647,7 +654,7 @@ export function ContactPage() {
                         }`}
                       >
                         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-                        <p>{status.text}</p>
+                        <p>{statusText}</p>
                       </div>
                     )}
 
@@ -657,7 +664,7 @@ export function ContactPage() {
                         className="flex items-start gap-3 rounded-xl border border-error/30 bg-white p-4 text-sm font-medium text-error"
                       >
                         <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-                        <p>{status.text}</p>
+                        <p>{statusText}</p>
                       </div>
                     )}
                   </div>
@@ -671,16 +678,15 @@ export function ContactPage() {
                       {isSubmitting ? (
                         <>
                           <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                          <span>Sending enquiry…</span>
+                          <span>{t.contact.form.submittingBtn}</span>
                         </>
                       ) : (
-                        <span>Send enquiry</span>
+                        <span>{t.contact.form.submitBtn}</span>
                       )}
                     </button>
 
                     <p className="text-xs leading-relaxed text-plum-muted">
-                      We use these details to respond to your enquiry. Please do not include
-                      sensitive medical records.
+                      {t.contact.form.privacyNote}
                     </p>
                   </div>
                 </form>

@@ -15,8 +15,8 @@
   --color-error: #b42318;
   --color-on-plum-muted: #eedee8;
 
-  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-sans: "Figtree", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Newsreader", "Noto Sans Devanagari", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
+  --font-sans: "Figtree", "Noto Sans Devanagari", "Noto Naskh Arabic", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @layer base {
@@ -41,6 +41,23 @@
     color: var(--color-plum);
     line-height: 1.65;
     text-rendering: optimizeLegibility;
+  }
+
+  html[lang="ur"] body {
+    font-family: "Figtree", "Noto Naskh Arabic", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.85;
+  }
+
+  html[lang="ur"] h1,
+  html[lang="ur"] h2,
+  html[lang="ur"] h3,
+  html[lang="ur"] h4 {
+    font-family: "Newsreader", "Noto Naskh Arabic", "Jameel Noori Nastaleeq", "Urdu Typesetting", Georgia, serif;
+    letter-spacing: 0;
+  }
+
+  html[lang="hi"] body {
+    line-height: 1.72;
   }
 
   h1,

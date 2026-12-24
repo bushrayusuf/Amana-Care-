@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { Layout } from './components/Layout.js';
+import { useLanguage } from './i18n/useLanguage.js';
 
 const HomePage = lazy(() =>
   import('./pages/HomePage.js').then((m) => ({ default: m.HomePage })),
@@ -16,9 +17,10 @@ const NotFoundPage = lazy(() =>
 );
 
 function RouteLoadingFallback() {
+  const { t } = useLanguage();
   return (
     <div className="flex min-h-[60vh] items-center justify-center bg-cream px-4 pt-24 text-plum">
-      <p className="text-sm font-semibold text-plum-muted">Loading…</p>
+      <p className="text-sm font-semibold text-plum-muted">{t.common.loadingRoute}</p>
     </div>
   );
 }

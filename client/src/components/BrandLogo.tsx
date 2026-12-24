@@ -1,4 +1,5 @@
 import { HeartHandshake } from 'lucide-react';
+import { useLanguage } from '../i18n/useLanguage.js';
 
 interface BrandLogoProps {
   tone?: 'dark' | 'light';
@@ -11,26 +12,25 @@ interface BrandLogoProps {
  * in the design PDF (recorded as a non-medical positioning deviation).
  */
 export function BrandLogo({ tone = 'dark', className = '' }: BrandLogoProps) {
+  const { t } = useLanguage();
   const isDark = tone === 'dark';
 
   return (
-    <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+    <span className={`inline-flex items-center gap-2 select-none sm:gap-2.5 ${className}`}>
       <span
-        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-          isDark
-            ? 'bg-yellow text-plum'
-            : 'bg-plum text-yellow'
+        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full sm:h-9 sm:w-9 ${
+          isDark ? 'bg-yellow text-plum' : 'bg-plum text-yellow'
         }`}
         aria-hidden="true"
       >
-        <HeartHandshake className="h-5 w-5" strokeWidth={2.1} />
+        <HeartHandshake className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.1} />
       </span>
       <span
-        className={`font-[var(--font-display)] text-xl font-semibold tracking-tight ${
+        className={`font-[var(--font-display)] text-lg font-semibold tracking-tight whitespace-nowrap sm:text-xl ${
           isDark ? 'text-cream' : 'text-plum'
         }`}
       >
-        Amana Care
+        {t.meta.brandName}
       </span>
     </span>
   );

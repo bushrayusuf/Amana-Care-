@@ -3,13 +3,16 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
+import { useLanguage } from '../i18n/useLanguage.js';
 import { BrandLogo } from './BrandLogo.js';
+import { LanguageSelector } from './LanguageSelector.js';
 
 interface NavbarProps {
   hasDarkHero?: boolean;
 }
 
 export function Navbar({ hasDarkHero = true }: NavbarProps) {
+  const { t, dir, isRtl } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
@@ -27,12 +30,10 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu on route/hash navigation
   useEffect(() => {
     setIsOpen(false);
   }, [location.pathname, location.hash]);
 
-  // Close mobile menu if viewport widens to desktop layout
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1100) {
@@ -43,7 +44,6 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Body scroll lock, Escape handling, and focus management
   useEffect(() => {
     if (isOpen) {
       wasOpenRef.current = true;
@@ -85,19 +85,19 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
   const isContactActive = location.pathname === '/contact';
 
   const navLinkClass = (active: boolean) =>
-    `inline-flex min-h-[44px] items-center rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+    `inline-flex min-h-[44px] items-center rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
       active
         ? 'bg-cream/15 text-yellow'
         : 'text-cream/90 hover:bg-cream/10 hover:text-cream'
     }`;
 
-  // Side drawer link style
   const drawerLinkClass = (active: boolean) =>
     `flex min-h-[52px] items-center gap-3 rounded-2xl px-4 py-3 text-base font-semibold transition-colors ${
-      active
-        ? 'bg-yellow/15 text-yellow'
-        : 'text-cream hover:bg-white/10'
+      active ? 'bg-yellow/15 text-yellow' : 'text-cream hover:bg-white/10'
     }`;
+
+  const drawerEdgeClass = isRtl ? 'left-0' : 'right-0';
+  const drawerHiddenX = isRtl ? '-100%' : '100%';
 
   return (
     <>
@@ -112,7 +112,7 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
         <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Desktop 3-column centered-logo layout (1100px+) */}
           <nav
-            aria-label="Primary navigation"
+            aria-label={t.nav.primaryNavAria}
             className="hidden w-full items-center justify-between min-[1100px]:grid min-[1100px]:grid-cols-[1fr_auto_1fr]"
           >
             <div className="flex items-center gap-2 justify-self-start">
@@ -121,21 +121,21 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                 aria-current={isHomeActive ? 'page' : undefined}
                 className={navLinkClass(isHomeActive)}
               >
-                Home
+                {t.nav.home}
               </Link>
               <Link
                 to="/about"
                 aria-current={isAboutActive ? 'page' : undefined}
                 className={navLinkClass(isAboutActive)}
               >
-                About
+                {t.nav.about}
               </Link>
             </div>
 
             <Link
               to="/"
               className="justify-self-center rounded-full px-2 py-1"
-              aria-label="Amana Care — Home"
+              aria-label={t.nav.homeAriaLabel}
             >
               <BrandLogo tone="dark" />
             </Link>
@@ -146,47 +146,51 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                 aria-current={isServicesActive ? 'true' : undefined}
                 className={navLinkClass(isServicesActive)}
               >
-                Services
+                {t.nav.services}
               </Link>
               <Link
                 to="/contact"
                 aria-current={isContactActive ? 'page' : undefined}
                 className={navLinkClass(isContactActive)}
               >
-                Contact
+                {t.nav.contact}
               </Link>
+              <LanguageSelector />
               <Link
                 to="/contact"
-                className="ml-2 inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-yellow px-4 py-2 text-sm font-semibold text-plum shadow-xs transition-transform hover:-translate-y-0.5 hover:bg-yellow/90"
+                className="ms-1 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-yellow px-4 py-2 text-sm font-semibold whitespace-nowrap text-plum shadow-xs transition-transform hover:-translate-y-0.5 hover:bg-yellow/90"
               >
-                <span>Talk to Our Team</span>
+                <span>{t.nav.talkToTeam}</span>
                 <span
                   className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-plum text-yellow"
                   aria-hidden="true"
                 >
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                 </span>
               </Link>
             </div>
           </nav>
 
           {/* Mobile & Tablet bar (< 1100px) */}
-          <div className="flex w-full items-center justify-between min-[1100px]:hidden">
-            <Link to="/" className="rounded-full py-1" aria-label="Amana Care — Home">
+          <div className="flex w-full items-center justify-between gap-2 min-[1100px]:hidden">
+            <Link to="/" className="shrink-0 rounded-full py-1" aria-label={t.nav.homeAriaLabel}>
               <BrandLogo tone="dark" />
             </Link>
 
-            <button
-              ref={menuButtonRef}
-              type="button"
-              onClick={() => setIsOpen((prev) => !prev)}
-              aria-expanded={isOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label="Open navigation menu"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-cream/30 bg-cream/10 text-cream transition-colors hover:bg-cream/20"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              <LanguageSelector compact />
+              <button
+                ref={menuButtonRef}
+                type="button"
+                onClick={() => setIsOpen((prev) => !prev)}
+                aria-expanded={isOpen}
+                aria-controls="mobile-nav-drawer"
+                aria-label={t.nav.openMenuAria}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-cream/30 bg-cream/10 text-cream transition-colors hover:bg-cream/20"
+              >
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -196,7 +200,6 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
         <AnimatePresence>
           {isOpen && (
             <>
-              {/* Dark backdrop — click to close */}
               <motion.div
                 key="backdrop"
                 aria-hidden="true"
@@ -209,25 +212,24 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                 onClick={() => setIsOpen(false)}
               />
 
-              {/* Side panel — slides in from the right */}
               <motion.div
                 key="drawer"
                 id="mobile-nav-drawer"
+                dir={dir}
                 data-surface="dark"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Navigation menu"
-                className="on-dark fixed right-0 top-0 z-50 flex h-[100dvh] w-[280px] max-w-[85vw] flex-col shadow-2xl min-[1100px]:hidden"
+                aria-label={t.nav.mobileNavAria}
+                className={`on-dark fixed ${drawerEdgeClass} top-0 z-50 flex h-[100dvh] w-[280px] max-w-[85vw] flex-col shadow-2xl min-[1100px]:hidden`}
                 style={{ backgroundColor: '#27061f' }}
-                initial={prefersReducedMotion ? false : { x: '100%' }}
+                initial={prefersReducedMotion ? false : { x: drawerHiddenX }}
                 animate={{ x: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { x: drawerHiddenX }}
                 transition={{
                   duration: prefersReducedMotion ? 0 : 0.24,
                   ease: [0.32, 0.72, 0, 1],
                 }}
               >
-                {/* Drawer header */}
                 <div
                   className="flex h-[72px] shrink-0 items-center justify-between px-4"
                   style={{ borderBottom: '1px solid rgba(251,248,241,0.12)' }}
@@ -236,7 +238,7 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                     to="/"
                     onClick={() => setIsOpen(false)}
                     className="rounded-full py-1"
-                    aria-label="Amana Care — Home"
+                    aria-label={t.nav.homeAriaLabel}
                   >
                     <BrandLogo tone="dark" />
                   </Link>
@@ -244,16 +246,15 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                     ref={closeButtonRef}
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    aria-label="Close navigation menu"
+                    aria-label={t.nav.closeMenuAria}
                     className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cream/20 bg-cream/10 text-cream transition-colors hover:bg-white/15"
                   >
-                    <X className="h-5 w-5" />
+                    <X className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
 
-                {/* Nav links */}
                 <nav
-                  aria-label="Mobile navigation"
+                  aria-label={t.nav.mobileNavAria}
                   className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4"
                 >
                   <Link
@@ -262,7 +263,7 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                     aria-current={isHomeActive ? 'page' : undefined}
                     className={drawerLinkClass(isHomeActive)}
                   >
-                    Home
+                    {t.nav.home}
                   </Link>
                   <Link
                     to="/about"
@@ -270,7 +271,7 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                     aria-current={isAboutActive ? 'page' : undefined}
                     className={drawerLinkClass(isAboutActive)}
                   >
-                    About
+                    {t.nav.about}
                   </Link>
                   <Link
                     to="/#services"
@@ -278,7 +279,7 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                     aria-current={isServicesActive ? 'true' : undefined}
                     className={drawerLinkClass(isServicesActive)}
                   >
-                    Services
+                    {t.nav.services}
                   </Link>
                   <Link
                     to="/#plans"
@@ -286,7 +287,7 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                     aria-current={isPlansActive ? 'true' : undefined}
                     className={drawerLinkClass(isPlansActive)}
                   >
-                    Plans
+                    {t.nav.plans}
                   </Link>
                   <Link
                     to="/#faq"
@@ -294,7 +295,7 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                     aria-current={isFaqActive ? 'true' : undefined}
                     className={drawerLinkClass(isFaqActive)}
                   >
-                    FAQ
+                    {t.nav.faq}
                   </Link>
                   <Link
                     to="/contact"
@@ -302,10 +303,9 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                     aria-current={isContactActive ? 'page' : undefined}
                     className={drawerLinkClass(isContactActive)}
                   >
-                    Contact
+                    {t.nav.contact}
                   </Link>
 
-                  {/* CTA button at bottom */}
                   <div
                     className="mt-auto pt-4"
                     style={{ borderTop: '1px solid rgba(251,248,241,0.12)' }}
@@ -315,12 +315,12 @@ export function Navbar({ hasDarkHero = true }: NavbarProps) {
                       onClick={() => setIsOpen(false)}
                       className="flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full bg-yellow px-5 py-3 text-base font-semibold text-plum"
                     >
-                      <span>Talk to Our Team</span>
+                      <span>{t.nav.talkToTeam}</span>
                       <span
                         className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-plum text-yellow"
                         aria-hidden="true"
                       >
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                       </span>
                     </Link>
                   </div>

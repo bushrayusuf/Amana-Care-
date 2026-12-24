@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { useLanguage } from '../i18n/useLanguage.js';
+import { FloatingContactButtons } from './FloatingContactButtons.js';
 import { Footer } from './Footer.js';
 import { Navbar } from './Navbar.js';
 import { ScrollManager } from './ScrollManager.js';
@@ -10,6 +12,7 @@ interface LayoutProps {
 }
 
 export function Layout({ children, hasDarkHero = true }: LayoutProps) {
+  const { t } = useLanguage();
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
@@ -33,9 +36,9 @@ export function Layout({ children, hasDarkHero = true }: LayoutProps) {
 
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-yellow focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-plum focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-yellow focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-plum focus:shadow-lg"
       >
-        Skip to main content
+        {t.nav.skipToContent}
       </a>
 
       <Navbar hasDarkHero={hasDarkHero} />
@@ -50,12 +53,15 @@ export function Layout({ children, hasDarkHero = true }: LayoutProps) {
         <button
           type="button"
           onClick={scrollToTop}
-          aria-label="Back to top"
-          className="fixed bottom-4 right-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-cream/25 bg-plum text-yellow shadow-lg transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:right-6"
+          aria-label={t.nav.backToTopAria}
+          title={t.nav.backToTopAria}
+          className="fixed bottom-4 left-4 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-cream/25 bg-plum text-yellow shadow-lg transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:left-6"
         >
-          <ArrowUp className="h-5 w-5" />
+          <ArrowUp className="h-5 w-5" aria-hidden="true" />
         </button>
       )}
+
+      <FloatingContactButtons />
     </div>
   );
 }

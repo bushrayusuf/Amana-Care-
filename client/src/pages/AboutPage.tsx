@@ -10,27 +10,20 @@ import { FinalCta } from '../components/FinalCta.js';
 import { Reveal } from '../components/Reveal.js';
 import { SeoHead } from '../components/SeoHead.js';
 import { TornEdge } from '../components/TornEdge.js';
-import {
-  ABOUT_PROMISES,
-  PROVIDED_SERVICES_LIST,
-  TRUST_MEASURES,
-} from '../config/claims.js';
+import { TRUST_MEASURES } from '../config/claims.js';
+import { useLanguage } from '../i18n/useLanguage.js';
 
-const PROMISE_TONES: Record<'pink' | 'yellow' | 'peach' | 'lime', string> = {
-  pink: 'bg-pink',
-  yellow: 'bg-yellow',
-  peach: 'bg-peach',
-  lime: 'bg-lime',
-};
+const PROMISE_TONES = ['bg-pink', 'bg-yellow', 'bg-peach', 'bg-lime'] as const;
 
 export function AboutPage() {
+  const { t } = useLanguage();
   const aboutTrustMeasures = TRUST_MEASURES.filter((item) => item.showOnAbout);
 
   return (
     <>
       <SeoHead
-        title="About Amana Care | Non-Medical Elder Support in Aligarh"
-        description="Learn why Amana Care exists: a local, non-medical elder support service bridging the distance for families whose parents live in Aligarh."
+        title={t.about.seoTitle}
+        description={t.about.seoDescription}
         path="/about"
       />
 
@@ -42,20 +35,19 @@ export function AboutPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <span className="section-pill-dark">ABOUT US</span>
-              <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,4.5vw,3.25rem)] font-semibold leading-[1.1] text-cream">
-                We don&apos;t replace your presence. We help bridge the distance.
+              <span className="section-pill-dark">{t.about.hero.pill}</span>
+              <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,4.5vw,3.25rem)] font-semibold leading-[1.12] text-cream">
+                {t.about.hero.heading}
               </h1>
               <p className="mt-5 text-base leading-relaxed text-on-plum-muted sm:text-lg">
-                Amana Care is a local, non-medical elder support service for families whose elderly
-                parents live in Aligarh.
+                {t.about.hero.subtitle}
               </p>
             </div>
 
             <div className="lg:col-span-6">
               <BrandImagePlaceholder
                 slot="about-hero"
-                alt="A uniformed attendant handing a small organizer to an older man seated on a living room sofa with family."
+                alt={t.about.hero.imageAlt}
                 withHeroScrim
               />
             </div>
@@ -73,30 +65,25 @@ export function AboutPage() {
               <div className="lg:col-span-5">
                 <BrandImagePlaceholder
                   slot="about-story"
-                  alt="An older couple on a living room sofa smiling and waving during a video call with their adult son."
+                  alt={t.about.story.imageAlt}
                 />
               </div>
 
               <div className="lg:col-span-7">
-                <span className="section-pill-light">OUR STORY</span>
+                <span className="section-pill-light">{t.about.story.pill}</span>
                 <h2 className="mt-4 font-[var(--font-display)] text-[clamp(1.75rem,3.4vw,2.6rem)] font-semibold leading-tight text-plum">
-                  When your parents live in India and you live miles away…
+                  {t.about.story.heading}
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-plum-muted sm:text-lg">
-                  …even a small unexpected situation can become a major worry. Who checks on them?
-                  Who helps when they need to visit a doctor? Who notices when something is not
-                  right? And who can be physically present when you cannot?
+                  {t.about.story.p1}
                 </p>
                 <p className="mt-4 text-base leading-relaxed text-plum-muted sm:text-lg">
-                  Amana Care is designed to bridge that distance. We act as a bridge between parents
-                  and their children, providing a dependable local presence — through regular
-                  visits, wellbeing checks, practical assistance and emergency coordination.
+                  {t.about.story.p2}
                 </p>
 
                 <div className="mt-6 rounded-[20px] border border-plum/10 bg-peach p-5 shadow-xs">
                   <p className="font-[var(--font-display)] text-lg font-medium text-plum">
-                    Your parents have spent years being there for you. Now, let us help bridge that
-                    gap.
+                    {t.about.story.callout}
                   </p>
                 </div>
               </div>
@@ -109,16 +96,16 @@ export function AboutPage() {
       <section className="bg-cream py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <span className="section-pill-light">WHAT WE STAND FOR</span>
+            <span className="section-pill-light">{t.about.standFor.pill}</span>
             <h2 className="mt-4 font-[var(--font-display)] text-[clamp(1.75rem,3.4vw,2.6rem)] font-semibold leading-tight text-plum">
-              Four promises behind every visit.
+              {t.about.standFor.heading}
             </h2>
 
             <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {ABOUT_PROMISES.map((promise) => (
+              {t.about.standFor.promises.map((promise, idx) => (
                 <article
                   key={promise.title}
-                  className={`card-rounded border border-plum/10 p-6 shadow-xs ${PROMISE_TONES[promise.tone]}`}
+                  className={`card-rounded border border-plum/10 p-6 shadow-xs ${PROMISE_TONES[idx % PROMISE_TONES.length]}`}
                 >
                   <h3 className="font-[var(--font-display)] text-2xl font-semibold text-plum">
                     {promise.title}
@@ -141,11 +128,11 @@ export function AboutPage() {
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7">
                 <h2 className="font-[var(--font-display)] text-[clamp(1.75rem,3.4vw,2.6rem)] font-semibold leading-tight text-cream">
-                  What Amana Care provides.
+                  {t.about.provides.heading}
                 </h2>
 
                 <ul className="mt-6 space-y-3">
-                  {PROVIDED_SERVICES_LIST.map((item) => (
+                  {t.home.whatIs.providedList.map((item) => (
                     <li key={item} className="flex items-start gap-3 text-base text-cream">
                       <CheckCircle2
                         className="mt-0.5 h-5 w-5 shrink-0 text-yellow"
@@ -156,13 +143,15 @@ export function AboutPage() {
                   ))}
                 </ul>
 
-                <p className="mt-5 text-sm font-semibold text-pink">Services vary by plan.</p>
+                <p className="mt-5 text-sm font-semibold text-pink">
+                  {t.about.provides.varyNote}
+                </p>
               </div>
 
               <div className="lg:col-span-5">
                 <BrandImagePlaceholder
                   slot="about-provides"
-                  alt="An attendant checking a senior gentleman's blood pressure with a digital monitor while his wife looks on calmly."
+                  alt={t.about.provides.imageAlt}
                 />
               </div>
             </div>
@@ -176,20 +165,18 @@ export function AboutPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="max-w-3xl">
-              <span className="section-pill-light">BE CLEAR ON WHAT WE ARE</span>
+              <span className="section-pill-light">{t.about.boundary.pill}</span>
               <h2 className="mt-4 font-[var(--font-display)] text-[clamp(1.75rem,3.4vw,2.6rem)] font-semibold leading-tight text-plum">
-                Non-medical, by design.
+                {t.about.boundary.heading}
               </h2>
               <p className="mt-4 text-base leading-relaxed text-plum-muted sm:text-lg">
-                Amana Care does not provide nursing treatment, injections or medical procedures, and
-                does not offer live-in or overnight caregiving. We offer a 24x7 emergency
-                coordination provision, and regular visits according to your selected plan. Where
-                medical care is needed, we coordinate with qualified professionals.
+                {t.about.boundary.description}
               </p>
             </div>
 
             <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {aboutTrustMeasures.map((measure, idx) => {
+                const localized = t.home.trustSection.items[measure.id];
                 const icons = [ShieldCheck, UserCheck, MapPin, Users];
                 const Icon = icons[idx % icons.length] ?? ShieldCheck;
                 return (
@@ -204,10 +191,10 @@ export function AboutPage() {
                       <Icon className="h-5 w-5" />
                     </span>
                     <h3 className="mt-4 font-[var(--font-display)] text-xl font-semibold text-plum">
-                      {measure.title}
+                      {localized?.title ?? measure.title}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-plum-muted">
-                      {measure.description}
+                      {localized?.description ?? measure.description}
                     </p>
                   </article>
                 );

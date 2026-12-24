@@ -22,29 +22,27 @@ export interface FaqItem {
   id: string;
   question: string;
   answer: string;
-  /** Draft FAQ answers 2–8 require owner confirmation before launch. */
   approved: boolean;
 }
 
 export const NON_MEDICAL_EMERGENCY_DISCLAIMER =
-  'Amana Care is not an emergency medical service. In a medical emergency, contact local emergency services immediately.';
+  'Amana Care is a non-medical elder support and coordination service and is not an emergency medical service. In a medical emergency, contact local emergency services immediately.';
 
 export const DISTANCE_CHECKLIST: readonly string[] = [
-  'When your parents need help with everyday activities.',
-  'When medicines need checking or reminders.',
-  'When a doctor or hospital visit needs coordination.',
-  'When an unexpected situation leaves you worried from another country.',
-  'When you simply wish someone could visit and check that everything is alright.',
+  'When your parents benefit from regular check-ins and practical support at home.',
+  'When basic BP measurements or family WhatsApp reports help keep you informed.',
+  'When a doctor visit or hospital formality needs local coordination.',
+  'When a doctor prescribes a lab test and a sample needs to be collected from home.',
+  'When you simply wish someone local could coordinate and keep you updated.',
 ];
 
 export const PROVIDED_SERVICES_LIST: readonly string[] = [
-  'Regular home visits.',
-  'Basic wellbeing and BP checks, where included in the plan.',
-  'Medicine reminders and verification.',
-  'Home safety observations.',
-  'Family updates through WhatsApp.',
-  'Doctor appointment and hospital coordination.',
-  'Emergency assistance and coordination.',
+  'Regular home visits (according to your selected plan).',
+  'Basic BP checking where included in the plan (measurement only, not diagnosis or treatment).',
+  'Free home sample collection for doctor-prescribed laboratory tests.',
+  'WhatsApp reports according to your selected plan.',
+  'Doctor coordination assistance (not direct medical consultation).',
+  '24×7 emergency helpline and coordination support.',
 ];
 
 export const SERVICES: readonly ServiceItem[] = [
@@ -54,78 +52,78 @@ export const SERVICES: readonly ServiceItem[] = [
     title: 'Regular Home Visits',
     tone: 'pink',
     shortText:
-      'A familiar local presence to check on your parents, spend time with them and understand their everyday needs.',
+      'A familiar local presence to check on your parents at home according to the schedule and duration of your selected plan.',
     longText:
-      'The same friendly face, visit after visit. Our team sits with your parents, talks with them, notices small changes in mood, appetite or routine, and understands what a good day looks like for them — so that your family never has to guess.',
+      'Depending on your chosen plan, our team visits your parents 3 times a week or daily (for 20–30 minutes in Plus or 45–50 minutes in Advance), spends calm time with them, and notices everyday changes in routine or comfort.',
     imageSlot: 'service-home-visits',
     imageLabel: 'Warm home visit and conversation',
   },
   {
     number: '02',
     anchorId: 'wellbeing-monitoring',
-    title: 'Wellbeing Monitoring',
+    title: 'Basic BP Checking',
     tone: 'yellow',
     shortText:
-      'Basic BP monitoring and other checks according to the selected service plan.',
+      'Basic blood pressure measurement (where included in the plan) — observation and recording, never medical diagnosis or treatment.',
     longText:
-      "Depending on your plan, we take blood pressure readings and other basic checks and record them, so trends are visible to you and to your parents' doctor. This is observation and recording — not diagnosis or treatment.",
+      'Included in our Care Lite plan, we perform basic BP measurement and note readings so your family can share them with your parents’ doctor. This is strictly a basic measurement service, not medical diagnosis or treatment.',
     imageSlot: 'service-wellbeing-monitoring',
-    imageLabel: 'Routine wellbeing observation and recording',
+    imageLabel: 'Basic BP measurement during a home visit',
   },
   {
     number: '03',
-    anchorId: 'medicine-reminders',
-    title: 'Medicine Reminders',
+    anchorId: 'sample-collection',
+    title: 'Prescribed Lab Sample Collection',
     tone: 'peach',
     shortText:
-      'Helping parents stay mindful of their medication routine and informing family members about concerns.',
+      'Free home sample collection across all plans when a doctor has prescribed a laboratory test.',
     longText:
-      'We help parents stay on top of their medication routine, verify that the right medicines are being taken at the right time, and let you know if something looks missed, mixed up or running low.',
+      "If a doctor has prescribed a laboratory test, a sample will be collected free of cost from your home. If you have a preferred or recommended laboratory, the sample can be sent there for testing, subject to the laboratory's availability and service coverage. Actual laboratory testing charges are separate.",
     imageSlot: 'service-medicine-reminders',
-    imageLabel: 'Organizing daily medicine reminders',
+    imageLabel: 'Coordinating home lab sample collection',
   },
   {
     number: '04',
     anchorId: 'family-updates',
-    title: 'Family Updates',
+    title: 'Family WhatsApp Reports',
     tone: 'lime',
     shortText:
-      'Stay informed through WhatsApp updates, including visit reports and photographs according to the selected plan.',
+      'Stay informed from another city or country with structured WhatsApp reports as included in your selected plan.',
     longText:
-      'No more waiting for the weekly phone call. After each visit you receive a WhatsApp report — and, depending on the plan, photographs — so you know how your parents are doing even from another country.',
+      'No more guessing from brief phone calls. Depending on your selected plan — such as WhatsApp reports 3 times a week in our Basic plan — you receive regular updates so you know how your parents are doing.',
     imageSlot: 'service-family-updates',
     imageLabel: 'Sharing calm updates across time zones',
   },
   {
     number: '05',
     anchorId: 'doctor-hospital-coordination',
-    title: 'Doctor & Hospital Coordination',
+    title: 'Doctor Coordination',
     tone: 'pink',
     shortText:
-      'Assistance with appointment arrangements, doctor visits and hospital-related coordination.',
+      'Assistance with appointment arrangements and doctor-visit coordination according to your selected plan.',
     longText:
-      'From booking appointments to arranging for someone to accompany your parents and coordinating hospital formalities, we handle the running around that is so hard to manage from far away.',
+      'Doctor coordination means practical assistance with scheduling and local coordination, not direct medical consultation. Included in Emergency Activation, Care Lite, and Basic plans.',
     imageSlot: 'service-doctor-coordination',
-    imageLabel: 'Coordinating appointments and local transport',
+    imageLabel: 'Coordinating appointments and local support',
   },
   {
     number: '06',
     anchorId: 'emergency-coordination',
-    title: 'Emergency Coordination',
+    title: '24×7 Emergency Helpline & Coordination',
     tone: 'yellow',
     shortText:
-      'Help coordinate ambulance arrangements, hospital assistance and family notifications when an emergency occurs.',
+      '24×7 emergency helpline availability across all plans for telephone helpline and coordination support.',
     longText:
-      'When something goes wrong, every minute counts. Our 24x7 emergency provision coordinates ambulance and doctor arrangements, local transport, hospital assistance — and keeps the whole family informed.',
+      'When an urgent situation arises, our 24×7 emergency helpline offers telephone coordination support and helps notify family members. Helpline availability is coordination support only, not guaranteed emergency medical response or ambulance availability.',
     imageSlot: 'service-emergency-coordination',
-    imageLabel: '24x7 local coordination and family alerts',
+    imageLabel: '24x7 local helpline and family coordination',
   },
 ];
 
 export const STATS_ITEMS: ReadonlyArray<{ value: string; label: string }> = [
-  { value: '24x7', label: 'Emergency helpline' },
+  { value: '24×7', label: 'Helpline & coordination support' },
   { value: '5', label: 'Flexible care plans' },
-  { value: '100%', label: 'Police-verified staff' },
+  { value: 'Free', label: 'Prescribed lab sample pickup (all plans)' },
 ];
 
 export const TRUST_MEASURES: readonly TrustMeasure[] = [
@@ -177,19 +175,19 @@ export const WORRY_CARDS: ReadonlyArray<{
     id: 'daily-worry',
     question: 'Who checks on them?',
     tag: 'The daily worry',
-    text: "A phone call can say 'all fine'. A familiar face notices what a call never will.",
+    text: "A phone call can say 'all fine'. Regular visits and WhatsApp reports give your family clearer updates.",
   },
   {
     id: 'practical-worry',
-    question: 'Who helps when they need to visit a doctor?',
+    question: 'Who helps coordinate doctor visits?',
     tag: 'The practical worry',
-    text: 'Appointments, transport and hospital formalities — handled by someone local. Depending on your plan.',
+    text: 'Doctor coordination and free prescribed home sample collection — handled locally according to your plan.',
   },
   {
     id: 'helpless-feeling',
-    question: 'Who can be physically present when I cannot?',
+    question: 'Who can coordinate when I am far away?',
     tag: 'The helpless feeling',
-    text: 'Amana Care — a dependable local presence, just an enquiry away.',
+    text: 'Amana Care — dependable local support and 24×7 helpline coordination, just a message or call away.',
   },
 ];
 
@@ -198,28 +196,28 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: 'nursing-service',
     question: 'Is Amana Care a nursing service?',
     answer:
-      'No. Amana Care is a non-medical elder support service. We do not provide nursing treatment or medical procedures.',
+      'No. Amana Care is a non-medical elder support and coordination service. We do not provide nursing treatment, medical consultation, or medical procedures.',
     approved: true,
   },
   {
     id: 'injections',
-    question: 'Can you administer injections?',
+    question: 'Can you administer injections or provide medical diagnosis?',
     answer:
-      'No. We do not provide injections, nursing treatment or medical procedures. Where medical care is needed, we coordinate with qualified professionals.',
+      'No. We do not provide injections, nursing treatment, medical diagnosis, or treatment. BP checking is strictly a basic measurement service, and doctor coordination means practical coordination assistance only.',
     approved: true,
   },
   {
     id: '24-hour-care',
-    question: 'Do you provide 24-hour care?',
+    question: 'Do you provide 24-hour or overnight live-in care?',
     answer:
-      'We do not offer live-in or overnight caregiving. Regular visits follow your selected plan. Please contact us for the details of our 24x7 emergency coordination.',
+      'We do not offer live-in or overnight caregiving or 24×7 physical staff availability. Our 24×7 emergency helpline provides telephone helpline and coordination support across all plans, while scheduled home visits follow your selected plan.',
     approved: true,
   },
   {
     id: 'updates-from-abroad',
     question: 'Can we receive updates from abroad?',
     answer:
-      'Yes. Family updates are shared on WhatsApp. How often, and what they include, depends on your plan.',
+      'Yes. Families living in another city or abroad stay informed through WhatsApp reports where included in your selected plan (for example, 3 times a week in the Basic plan).',
     approved: true,
   },
   {
@@ -231,9 +229,9 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     id: 'diagnostic-tests',
-    question: 'Can we arrange diagnostic tests?',
+    question: 'How does free home sample collection work?',
     answer:
-      'We coordinate home sample collection, delivery to your chosen laboratory and report sharing. Laboratory charges are paid directly to the laboratory.',
+      "If a doctor has prescribed a laboratory test, a sample will be collected free of cost from your home under every subscription plan. If you have a preferred or recommended laboratory, the sample can be sent there for testing, subject to the laboratory's availability and service coverage. Actual laboratory test charges are paid separately; Amana Care does not operate its own laboratory and does not guarantee lab availability or report delivery times.",
     approved: true,
   },
   {
@@ -244,9 +242,9 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     id: 'additional-charges',
-    question: 'Are there any additional charges?',
+    question: 'Are laboratory tests or external medical costs included in plan prices?',
     answer:
-      'Service terms, limits and additional charges apply. Laboratory test charges are paid separately. Please contact our team for complete details.',
+      'No. Plan prices cover Amana Care support and coordination as listed on each plan. Laboratory testing charges, doctor consultation fees, and external third-party charges are separate. Please contact our team for complete plan details.',
     approved: true,
   },
 ];
@@ -260,19 +258,19 @@ export const ABOUT_PROMISES: ReadonlyArray<{
     title: 'Presence',
     tone: 'pink',
     description:
-      'Nothing replaces a real person walking through the door. We make sure someone local does.',
+      'Nothing replaces a real person checking in locally. We visit according to your selected plan.',
   },
   {
     title: 'Honesty',
     tone: 'yellow',
     description:
-      'We are non-medical, and we say so clearly. We coordinate with doctors; we never pretend to be one.',
+      'We are non-medical, and we say so clearly. We offer coordination assistance and basic BP measurement — never medical diagnosis or treatment.',
   },
   {
     title: 'Transparency',
     tone: 'peach',
     description:
-      'Visit reports, photographs and updates on WhatsApp — so you always know what is happening. As per your plan.',
+      'Clear plan terms and regular WhatsApp reports (as per your plan) — so your family stays informed across distances.',
   },
   {
     title: 'Respect',

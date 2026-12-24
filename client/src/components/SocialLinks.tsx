@@ -1,34 +1,7 @@
 import { siteConfig } from '../config/siteConfig.js';
+import { useLanguage } from '../i18n/useLanguage.js';
 
 export type SocialNetwork = 'facebook' | 'instagram' | 'linkedin';
-
-export interface SocialLinkItem {
-  network: SocialNetwork;
-  name: string;
-  ariaLabel: string;
-  href: string;
-}
-
-const SOCIAL_LINK_ITEMS: readonly SocialLinkItem[] = [
-  {
-    network: 'facebook',
-    name: 'Facebook',
-    ariaLabel: 'Amana Care on Facebook (opens in a new tab)',
-    href: siteConfig.socialLinks.facebook,
-  },
-  {
-    network: 'instagram',
-    name: 'Instagram',
-    ariaLabel: 'Amana Care on Instagram (opens in a new tab)',
-    href: siteConfig.socialLinks.instagram,
-  },
-  {
-    network: 'linkedin',
-    name: 'LinkedIn',
-    ariaLabel: 'Amana Care on LinkedIn (opens in a new tab)',
-    href: siteConfig.socialLinks.linkedin,
-  },
-];
 
 export function SocialIcon({ network }: { network: SocialNetwork }) {
   if (network === 'facebook') {
@@ -88,6 +61,34 @@ interface SocialLinksListProps {
 }
 
 export function SocialLinksList({ tone = 'dark' }: SocialLinksListProps) {
+  const { t } = useLanguage();
+
+  const items: ReadonlyArray<{
+    network: SocialNetwork;
+    name: string;
+    ariaLabel: string;
+    href: string;
+  }> = [
+    {
+      network: 'facebook',
+      name: t.footer.socialNames.facebook,
+      ariaLabel: t.footer.socialAria.facebook,
+      href: siteConfig.socialLinks.facebook,
+    },
+    {
+      network: 'instagram',
+      name: t.footer.socialNames.instagram,
+      ariaLabel: t.footer.socialAria.instagram,
+      href: siteConfig.socialLinks.instagram,
+    },
+    {
+      network: 'linkedin',
+      name: t.footer.socialNames.linkedin,
+      ariaLabel: t.footer.socialAria.linkedin,
+      href: siteConfig.socialLinks.linkedin,
+    },
+  ];
+
   const pillClass =
     tone === 'dark'
       ? 'border-cream/25 bg-cream/10 text-cream hover:border-yellow hover:bg-yellow hover:text-plum'
@@ -95,7 +96,7 @@ export function SocialLinksList({ tone = 'dark' }: SocialLinksListProps) {
 
   return (
     <ul className="flex flex-wrap items-center gap-2.5">
-      {SOCIAL_LINK_ITEMS.map((item) => (
+      {items.map((item) => (
         <li key={item.network}>
           <a
             href={item.href}

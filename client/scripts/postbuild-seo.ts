@@ -19,7 +19,7 @@ const ROUTES: RouteMeta[] = [
     outFile: resolve(DIST_DIR, 'index.html'),
     title: 'Amana Care | Non-Medical Elder Support in Aligarh',
     description:
-      'Local, non-medical elder support in Aligarh for families living far away. Regular home visits, wellbeing checks, medicine reminders, doctor coordination and 24x7 emergency coordination.',
+      'Local, non-medical elder support in Aligarh for families living far away. Regular home visits, basic BP checking, free doctor-prescribed home sample collection, doctor coordination and 24×7 helpline coordination.',
   },
   {
     routePath: '/about',
