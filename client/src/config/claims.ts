@@ -66,7 +66,7 @@ export const SERVICES: readonly ServiceItem[] = [
     shortText:
       'Basic blood pressure measurement (where included in the plan) — observation and recording, never medical diagnosis or treatment.',
     longText:
-      'Included in our Care Lite plan, we perform basic BP measurement and note readings so your family can share them with your parents’ doctor. This is strictly a basic measurement service, not medical diagnosis or treatment.',
+      "Included across our monthly plans (Care Lite, Basic, Plus, and Advance), we perform basic BP measurement and note readings so your family can share them with your parents' doctor. This is strictly a basic measurement service, not medical diagnosis or treatment.",
     imageSlot: 'service-wellbeing-monitoring',
     imageLabel: 'Basic BP measurement during a home visit',
   },
@@ -88,9 +88,9 @@ export const SERVICES: readonly ServiceItem[] = [
     title: 'Family WhatsApp Reports',
     tone: 'lime',
     shortText:
-      'Stay informed from another city or country with structured WhatsApp reports as included in your selected plan.',
+      'Stay informed from another city or country with structured WhatsApp reports across all monthly plans.',
     longText:
-      'No more guessing from brief phone calls. Depending on your selected plan — such as WhatsApp reports 3 times a week in our Basic plan — you receive regular updates so you know how your parents are doing.',
+      'No more guessing from brief phone calls. Across our monthly plans (Care Lite, Basic — 3 times a week, Plus, and Advance), you receive regular WhatsApp reports so you know how your parents are doing.',
     imageSlot: 'service-family-updates',
     imageLabel: 'Sharing calm updates across time zones',
   },
@@ -100,9 +100,9 @@ export const SERVICES: readonly ServiceItem[] = [
     title: 'Doctor Coordination',
     tone: 'pink',
     shortText:
-      'Assistance with appointment arrangements and doctor-visit coordination according to your selected plan.',
+      'Assistance with appointment arrangements and doctor-visit coordination across all plans.',
     longText:
-      'Doctor coordination means practical assistance with scheduling and local coordination, not direct medical consultation. Included in Emergency Activation, Care Lite, and Basic plans.',
+      'Doctor coordination means practical assistance with scheduling and local coordination, not direct medical consultation. Included across Emergency Activation, Care Lite, Basic, Plus, and Advance plans.',
     imageSlot: 'service-doctor-coordination',
     imageLabel: 'Coordinating appointments and local support',
   },

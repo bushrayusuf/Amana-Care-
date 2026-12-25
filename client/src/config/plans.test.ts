@@ -70,6 +70,12 @@ describe('plan-data, multilingual dictionaries, and config gates', () => {
       ).toBe(true);
     }
 
+    const careLite = getPlanBySlug('care-lite')!;
+    expect(careLite.features.join(' | ')).toContain('1 home visit per week');
+    expect(careLite.features.join(' | ')).toContain('15–20 minutes');
+    expect(careLite.comparisonCells.visitSchedule).toBe('1 visit / week');
+    expect(careLite.comparisonCells.visitDuration).toBe('15–20 min');
+
     const basic = getPlanBySlug('basic')!;
     expect(basic.features.join(' | ')).toContain('3 times a week');
     expect(basic.comparisonCells.visitSchedule).toBe('3 times a week');
@@ -81,6 +87,35 @@ describe('plan-data, multilingual dictionaries, and config gates', () => {
 
     const advance = getPlanBySlug('advance')!;
     expect(advance.features.join(' | ')).toContain('45–50 minutes');
+
+    for (const plan of PLANS) {
+      expect(plan.comparisonCells.emergencyCoordination).toBe('✓');
+      expect(plan.comparisonCells.doctorCoordination).toBe('✓');
+      if (plan.slug === 'emergency') {
+        expect(plan.comparisonCells.bpCheck).toBe('—');
+        expect(plan.comparisonCells.whatsappReports).toBe('—');
+      } else {
+        expect(plan.comparisonCells.bpCheck).toBe('✓');
+        expect(plan.comparisonCells.whatsappReports).not.toBe('—');
+      }
+    }
+
+    for (const dict of [hi, ur]) {
+      const p = dict.home.plansSection.plans;
+      for (const slug of ['emergency', 'care-lite', 'basic', 'plus', 'advance'] as const) {
+        expect(p[slug].comparisonCells.emergencyCoordination).toBe('✓');
+        expect(p[slug].comparisonCells.doctorCoordination).toBe('✓');
+        if (slug === 'emergency') {
+          expect(p[slug].comparisonCells.bpCheck).toBe('—');
+          expect(p[slug].comparisonCells.whatsappReports).toBe('—');
+        } else {
+          expect(p[slug].comparisonCells.bpCheck).toBe('✓');
+          expect(p[slug].comparisonCells.whatsappReports).not.toBe('—');
+        }
+      }
+      expect(p['care-lite'].comparisonCells.visitSchedule).not.toBe('—');
+      expect(p['care-lite'].comparisonCells.visitDuration).toContain('15–20');
+    }
   });
 
   it('tracks all 12 owner confirmation flags as true', () => {

@@ -1,7 +1,7 @@
 # Amana Care — QA Report
 
-**Report Date:** 25 December 2026  
-**Build Scope:** Complete 3-route website (`/`, `/about`, `/contact`, plus `noindex` 404 fallback), revised 5 subscription plans (`Emergency Activation`, `Care Lite`, `Basic`, `Plus`, `Advance`), complete removal of Home Safety Observation and unapproved extra facilities, universal Free Home Sample Collection notice across all plans, full English / Hindi / Urdu (`dir="rtl"`) multilingual support with persistence, floating WhatsApp Click-to-Chat (`https://wa.me/918868885378`) and Call Us (`tel:+918868885378`) buttons, client-supplied photography, and official social media links.
+**Report Date:** 26 December 2026  
+**Build Scope:** Complete 3-route website (`/`, `/about`, `/contact`, plus `noindex` 404 fallback), revised 5 subscription plans (`Emergency Activation`, `Care Lite` 1 visit/week · 15–20 min, `Basic` 3×/week visits & WhatsApp reports, `Plus` daily 20–30 min, `Advance` 45–50 min) with Emergency Coordination & Doctor Coordination across all 5 plans and Basic BP Check & WhatsApp Reports across all 4 monthly plans, complete removal of Home Safety Observation and unapproved extra facilities, universal Free Home Sample Collection notice across all plans, full English / Hindi / Urdu (`dir="rtl"`) multilingual support with persistence, floating WhatsApp Click-to-Chat (`https://wa.me/918868885378`) and Call Us (`tel:+918868885378`) buttons, client-supplied photography, and official social media links.
 
 ---
 
@@ -31,5 +31,6 @@ Executed against compiled `node server/dist/index.js` (`EMAIL_PROVIDER=console`)
 | RTL & responsive overflow across viewports | **PASS** | Verified 0 horizontal overflow (`scrollWidth <= clientWidth`) in Urdu RTL across `320`, `390`, `768`, `1100`, `1152`, `1280px` on `/`, `/about`, `/contact`, and English `320px`. Verified Urdu RTL mobile drawer opens cleanly at `left: 0, width: 280`. |
 | Floating WhatsApp & Call Us buttons | **PASS** | Verified fixed bottom-right stack (`12px` vertical gap, zero overlap), `tel:+918868885378`, and dynamic `https://wa.me/918868885378?text=...` messages changing for English, Hindi, and Urdu. |
 | Localized `?plan=plus`, validation & compiled server form submit | **PASS** | On `/contact?plan=plus` in Urdu: prefill message localized cleanly, invalid submit displayed localized `#fullName-error`, and valid Urdu enquiry submission (`فاطمہ زہرا`) hit compiled Express server and rendered `"ٹیسٹ موڈ: کوئی ای میل نہیں بھیجا گیا۔"`. |
+| Revised side-by-side comparison matrix (Playwright EN & UR RTL) | **PASS** | Verified in `client/dist`: Care Lite shows `1 visit / week` & `15–20 min` (`ہفتے میں 1 بار` / `15–20 منٹ`); Emergency & Doctor coordination show `✓` across all 5 plans; Basic BP check & WhatsApp reports show `—` on Emergency (`₹999/year`) and `✓` (Basic `3 times a week`) on all 4 monthly plans; `0` console/page errors and `0` horizontal overflow at `1440px` and `390px`. |
 | Console & page errors | **PASS** | `consoleErrors: []`, `pageErrors: []`. |
 | Live Resend custom domain delivery (`amanacare.in` → real inboxes) | **NOT TESTED** | Pending Hostinger DNS verification for `amanacare.in` in Resend + live Render/Netlify deploy. |
