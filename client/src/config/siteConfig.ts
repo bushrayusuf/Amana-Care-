@@ -34,9 +34,9 @@ export interface SiteConfig {
 }
 
 /**
- * Central business configuration.
- * Keep unconfirmed phone and email empty (`''`) until client confirms real values.
- * Never place `+91 00000 00000` or `hello@amanacare.in` into `tel:` or `mailto:` links.
+ * Central business configuration containing client-approved public contact details,
+ * official social profile URLs, and display flags.
+ * Placeholder helpers (`KNOWN_PLACEHOLDER_VALUES`) remain active as a safeguard.
  */
 export const siteConfig: SiteConfig = {
   brandName: 'Amana Care',

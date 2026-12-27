@@ -10,8 +10,18 @@ export interface EmailMessage {
 
 export type EmailSendOutcome =
   | { status: 'accepted'; messageId: string; simulated?: boolean }
-  | { status: 'rejected'; reasonCode: string }
-  | { status: 'unknown'; reasonCode: string };
+  | {
+      status: 'rejected';
+      reasonCode: string;
+      httpStatus?: number;
+      failedField?: string;
+    }
+  | {
+      status: 'unknown';
+      reasonCode: string;
+      httpStatus?: number;
+      failedField?: string;
+    };
 
 export interface EmailProvider {
   readonly name: string;

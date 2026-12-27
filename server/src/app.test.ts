@@ -2,7 +2,11 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from './app.js';
-import type { ServerConfig } from './config/env.js';
+import {
+  isEmailConfigValid,
+  loadServerConfig,
+  type ServerConfig,
+} from './config/env.js';
 import { ConsoleEmailProvider } from './email/consoleProvider.js';
 import type {
   EmailMessage,
@@ -463,6 +467,8 @@ describe('Amana Care API server', () => {
     expect(await resendProvider.send(sampleMsg)).toEqual({
       status: 'rejected',
       reasonCode: 'invalid_api_key',
+      httpStatus: 401,
+      failedField: 'unspecified',
     });
 
     // 2. Resend returns success object WITHOUT message ID
@@ -513,5 +519,110 @@ describe('Amana Care API server', () => {
       .send(makePayload());
     expect(res409.status).toBe(502);
     expect(res409.body.code).toBe('SEND_UNCONFIRMED');
+  });
+
+  it('strips wrapping quotes in env config, rejects @resend.dev in production, and logs safe diagnostic fields', async () => {
+    const loaded = loadServerConfig({
+      NODE_ENV: 'production',
+      DEPLOY_ENV: 'production',
+      EMAIL_PROVIDER: '"resend"',
+      RESEND_API_KEY: '"re_live_example"',
+      EMAIL_FROM: '"Amana Care <noreply@amanacare.in>"',
+      ORG_NOTIFY_EMAIL: '"amanacareofficial@gmail.com"',
+      ACK_REPLY_TO: '"amanacareofficial@gmail.com"',
+      ALLOWED_ORIGINS: '"https://www.amanacare.in,https://amanacare.in"',
+      SITE_URL: '"https://www.amanacare.in"',
+      TRUST_PROXY: '"1"',
+    });
+
+    expect(loaded.emailFrom).toBe('Amana Care <noreply@amanacare.in>');
+    expect(loaded.orgNotifyEmail).toBe('amanacareofficial@gmail.com');
+    expect(loaded.ackReplyTo).toBe('amanacareofficial@gmail.com');
+    expect(loaded.allowedOrigins).toEqual([
+      'https://www.amanacare.in',
+      'https://amanacare.in',
+    ]);
+    expect(isEmailConfigValid(loaded)).toBe(true);
+
+    // Must reject Resend test sender in production
+    expect(
+      isEmailConfigValid({
+        ...loaded,
+        emailFrom: 'Amana Care <onboarding@resend.dev>',
+      }),
+    ).toBe(false);
+
+    // Safe diagnostic classification without leaking email addresses/raw messages
+    expect(
+      classifyResendError({
+        name: 'validation_error',
+        statusCode: 403,
+        message: 'The amanacare.in domain is not verified.',
+      }),
+    ).toEqual({
+      status: 'rejected',
+      reasonCode: 'validation_error',
+      httpStatus: 403,
+      failedField: 'from_unverified_domain',
+    });
+
+    expect(
+      classifyResendError({
+        name: 'validation_error',
+        statusCode: 403,
+        message:
+          'You can only send testing emails to your own email address (owner@example.com).',
+      }),
+    ).toEqual({
+      status: 'rejected',
+      reasonCode: 'validation_error',
+      httpStatus: 403,
+      failedField: 'from_testing_restriction',
+    });
+
+    expect(
+      classifyResendError({
+        name: 'validation_error',
+        statusCode: 422,
+        message: 'Invalid `from` field. The email address needs to follow the format.',
+      }),
+    ).toEqual({
+      status: 'rejected',
+      reasonCode: 'validation_error',
+      httpStatus: 422,
+      failedField: 'from',
+    });
+
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
+    try {
+      const diagApp = createApp({
+        config: makeConfig(),
+        emailProvider: {
+          name: 'diag-mock',
+          async send() {
+            return {
+              status: 'rejected',
+              reasonCode: 'validation_error',
+              httpStatus: 403,
+              failedField: 'from_unverified_domain',
+            };
+          },
+        },
+      });
+
+      const res = await request(diagApp)
+        .post('/api/contact')
+        .set('Origin', 'https://allowed.example')
+        .send(makePayload());
+
+      expect(res.status).toBe(502);
+      expect(res.body.code).toBe('SEND_FAILED');
+      const logged = infoSpy.mock.calls.map((c) => String(c[0])).join('\n');
+      expect(logged).toContain('outcome=org_rejected reason=validation_error httpStatus=403 field=from_unverified_domain');
+      expect(logged).not.toContain('Visitor@Example.com');
+      expect(logged).not.toContain('+971');
+    } finally {
+      infoSpy.mockRestore();
+    }
   });
 });

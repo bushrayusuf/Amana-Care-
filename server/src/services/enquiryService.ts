@@ -73,6 +73,20 @@ export function buildIdempotencyKey(
   return `${submissionId}:${contentHash}:${emailType}`;
 }
 
+function formatDiagnosticSuffix(outcome: {
+  httpStatus?: number;
+  failedField?: string;
+}): string {
+  const parts: string[] = [];
+  if (outcome.httpStatus !== undefined) {
+    parts.push(`httpStatus=${outcome.httpStatus}`);
+  }
+  if (outcome.failedField) {
+    parts.push(`field=${outcome.failedField}`);
+  }
+  return parts.length > 0 ? ` ${parts.join(' ')}` : '';
+}
+
 export class EnquiryService {
   private readonly provider: EmailProvider;
   private readonly emailFrom: string;
@@ -270,7 +284,7 @@ export class EnquiryService {
       this.releaseSlot(emailHash, slotId);
       this.submissionCache.delete(submissionKey);
       console.info(
-        `[enquiry] ref=${referenceId} outcome=org_rejected reason=${orgOutcome.reasonCode}`,
+        `[enquiry] ref=${referenceId} outcome=org_rejected reason=${orgOutcome.reasonCode}${formatDiagnosticSuffix(orgOutcome)}`,
       );
       return {
         status: 502,
@@ -292,7 +306,7 @@ export class EnquiryService {
         referenceId,
       });
       console.info(
-        `[enquiry] ref=${referenceId} outcome=org_unknown reason=${orgOutcome.reasonCode}`,
+        `[enquiry] ref=${referenceId} outcome=org_unknown reason=${orgOutcome.reasonCode}${formatDiagnosticSuffix(orgOutcome)}`,
       );
       return {
         status: 502,
@@ -325,6 +339,11 @@ export class EnquiryService {
     });
 
     const ackSent = ackOutcome.status === 'accepted';
+    if (!ackSent) {
+      console.info(
+        `[enquiry] ref=${referenceId} outcome=ack_${ackOutcome.status} reason=${ackOutcome.reasonCode}${formatDiagnosticSuffix(ackOutcome)}`,
+      );
+    }
     const simulated = Boolean(orgOutcome.simulated || (ackOutcome.status === 'accepted' && ackOutcome.simulated));
 
     this.submissionCache.set(submissionKey, {

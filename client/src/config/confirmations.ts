@@ -1,7 +1,6 @@
 /**
- * Owner confirmation gates required before production launch.
- * Every flag MUST remain `false` until the project owner has written client approval
- * and verified real values in CLIENT_CHECKLIST.md.
+ * Client confirmation flags verified before production launch.
+ * All items have received client approval and are reflected in CLIENT_CHECKLIST.md.
  */
 export interface OwnerConfirmations {
   /** 1. Business phone, public email, domain and enquiry recipient confirmed. */
@@ -10,23 +9,23 @@ export interface OwnerConfirmations {
   planPricingAndTerms: boolean;
   /** 3. 24x7 helpline eligibility across plans and pages reconciled and confirmed. */
   helplineEligibility: boolean;
-  /** 4. Emergency coordination difference between Care Lite and Emergency Activation confirmed. */
+  /** 4. Emergency coordination inclusions across all 5 plans confirmed. */
   careLiteEmergencyCoordination: boolean;
-  /** 5. Which plans include doctor and hospital coordination confirmed. */
+  /** 5. Doctor coordination inclusions across all 5 plans confirmed. */
   doctorHospitalCoordinationPlans: boolean;
-  /** 6. Trust claims (100% police verification, ID cards, GPS, meet before start, replacement, insurance) confirmed. */
+  /** 6. Trust claims (police verification, ID cards, GPS, meet before start, replacement, insurance) confirmed. */
   trustClaims: boolean;
   /** 7. "Same friendly face" promise reconciled with replacement/leave and confirmed. */
   sameFriendlyFacePromise: boolean;
-  /** 8. BP/blood sugar checks performer and non-medical wording legally/professionally reviewed and confirmed. */
+  /** 8. Basic BP measurement wording and non-medical positioning confirmed. */
   nonMedicalCheckWording: boolean;
-  /** 9. "No pressure, no obligation" wording and "Free" sample collection eligibility/conditions confirmed. */
+  /** 9. "No pressure, no obligation" wording and "Free" prescribed sample collection conditions confirmed. */
   noPressureAndFreeSampleCollection: boolean;
-  /** 10. Draft FAQ answers 2–8 approved by client. */
+  /** 10. All FAQ answers 1–8 approved by client. */
   faqAnswers2To8: boolean;
-  /** 11. Image usage rights and replacement non-clinical logo icon approved. */
+  /** 11. Client-supplied image usage rights and non-clinical logo icon approved. */
   imageRightsAndLogo: boolean;
-  /** 12. Form privacy note and enquiry email retention period confirmed. */
+  /** 12. Form privacy note and enquiry email handling confirmed. */
   privacyAndRetention: boolean;
 }
 
@@ -49,20 +48,20 @@ export const CONFIRMATION_LABELS: Record<keyof OwnerConfirmations, string> = {
   businessContactAndRecipient:
     '1. Business phone, public email, domain and enquiry recipient confirmed',
   planPricingAndTerms: '2. All prices, plan inclusions and terms confirmed',
-  helplineEligibility: '3. 24x7 helpline eligibility reconciled and confirmed',
+  helplineEligibility: '3. 24x7 helpline eligibility across all plans confirmed',
   careLiteEmergencyCoordination:
-    '4. Care Lite vs Emergency Activation emergency coordination confirmed',
+    '4. Emergency coordination inclusions across all 5 plans confirmed',
   doctorHospitalCoordinationPlans:
-    '5. Plans including doctor and hospital coordination confirmed',
+    '5. Doctor coordination inclusions across all 5 plans confirmed',
   trustClaims:
     '6. All 6 trust claims (police verification, ID, GPS, meet, replacement, insurance) confirmed',
   sameFriendlyFacePromise:
-    '7. "Same friendly face" promise confirmed alongside leave/replacement',
+    '7. Continuity & staff-replacement wording confirmed',
   nonMedicalCheckWording:
-    '8. BP/blood sugar checks & non-medical wording confirmed',
+    '8. Basic BP measurement & non-medical positioning confirmed',
   noPressureAndFreeSampleCollection:
-    '9. "No pressure, no obligation" & "Free" sample collection details confirmed',
-  faqAnswers2To8: '10. Draft FAQ answers 2–8 confirmed',
-  imageRightsAndLogo: '11. Image usage rights and logo icon confirmed',
-  privacyAndRetention: '12. Form privacy note and email retention policy confirmed',
+    '9. "No pressure, no obligation" & free prescribed sample collection details confirmed',
+  faqAnswers2To8: '10. All FAQ answers 1–8 confirmed',
+  imageRightsAndLogo: '11. Client-supplied image rights and logo icon confirmed',
+  privacyAndRetention: '12. Form privacy note and enquiry handling confirmed',
 };

@@ -27,33 +27,83 @@ const UNKNOWN_CONFLICT_NAMES = new Set([
   'concurrent_idempotent_requests',
 ]);
 
-export function classifyResendError(error: {
+export interface ResendErrorLike {
   name?: string;
   statusCode?: number | null;
-}): EmailSendOutcome {
+  message?: string;
+}
+
+/**
+ * Extracts a safe, non-PII field/cause identifier from Resend's error payload.
+ * Never returns raw error messages because they may echo recipient or sender emails.
+ */
+export function extractSafeFailedField(error: ResendErrorLike): string {
+  const msg = (error.message ?? '').toLowerCase();
+  if (!msg) return 'unspecified';
+
+  if (
+    msg.includes('only send testing emails') ||
+    msg.includes('verify a domain')
+  ) {
+    return 'from_testing_restriction';
+  }
+  if (msg.includes('domain is not verified') || msg.includes('not verified')) {
+    return 'from_unverified_domain';
+  }
+  if (/\bfrom\b|`from`|from address|from field/.test(msg)) {
+    return 'from';
+  }
+  if (/\breply_to\b|\breply-to\b|\breplyto\b|`reply_to`/.test(msg)) {
+    return 'reply_to';
+  }
+  if (/\bto\b|`to`|to field|recipient/.test(msg)) {
+    return 'to';
+  }
+  if (msg.includes('idempotency')) {
+    return 'idempotency_key';
+  }
+  if (msg.includes('subject')) {
+    return 'subject';
+  }
+  if (msg.includes('html') || msg.includes('text')) {
+    return 'body';
+  }
+  if (msg.includes('api key') || msg.includes('api_key')) {
+    return 'api_key';
+  }
+  return 'unspecified';
+}
+
+export function classifyResendError(error: ResendErrorLike): EmailSendOutcome {
   const name = (error.name ?? 'unknown_error').toLowerCase();
   const status = error.statusCode ?? null;
+  const httpStatus = typeof status === 'number' ? status : undefined;
+  const failedField = error.message ? extractSafeFailedField(error) : undefined;
+  const meta = {
+    ...(httpStatus !== undefined ? { httpStatus } : {}),
+    ...(failedField ? { failedField } : {}),
+  };
 
   if (UNKNOWN_CONFLICT_NAMES.has(name) || status === 409) {
-    return { status: 'unknown', reasonCode: name || 'idempotency_conflict' };
+    return { status: 'unknown', reasonCode: name || 'idempotency_conflict', ...meta };
   }
 
   if (status !== null && status >= 500) {
-    return { status: 'unknown', reasonCode: name || `http_${status}` };
+    return { status: 'unknown', reasonCode: name || `http_${status}`, ...meta };
   }
 
   if (name === 'rate_limit_exceeded' || status === 429) {
-    return { status: 'unknown', reasonCode: name };
+    return { status: 'unknown', reasonCode: name, ...meta };
   }
 
   if (
     REJECTED_ERROR_NAMES.has(name) ||
     (status !== null && status >= 400 && status < 500)
   ) {
-    return { status: 'rejected', reasonCode: name || `http_${status}` };
+    return { status: 'rejected', reasonCode: name || `http_${status}`, ...meta };
   }
 
-  return { status: 'unknown', reasonCode: name };
+  return { status: 'unknown', reasonCode: name, ...meta };
 }
 
 export class ResendEmailProvider implements EmailProvider {
@@ -71,10 +121,10 @@ export class ResendEmailProvider implements EmailProvider {
     try {
       const sendPromise = this.client.emails.send(
         {
-          from: message.from,
-          to: [message.to],
-          replyTo: message.replyTo,
-          subject: message.subject,
+          from: message.from.replace(/[\r\n]+/g, ' ').trim(),
+          to: [message.to.replace(/[\r\n]+/g, ' ').trim()],
+          replyTo: message.replyTo.replace(/[\r\n]+/g, ' ').trim(),
+          subject: message.subject.replace(/[\r\n]+/g, ' ').trim(),
           html: message.html,
           text: message.text,
         },
